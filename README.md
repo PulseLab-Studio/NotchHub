@@ -25,6 +25,33 @@ Built 100% natively in **Swift & SwiftUI** by **PulseLab Studio** for macOS 14+ 
 
 ---
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/shot_depot.png" alt="File Shelf, AirDrop, Compressor & OCR" /><br/>
+      <sub><strong>File Shelf, AirDrop, Compressor &amp; Vision OCR</strong></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/shot_chrono.png" alt="Pomodoro & Scroll-Wheel Timer" /><br/>
+      <sub><strong>Pomodoro &amp; Scroll-Wheel Timer</strong></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/shot_settings.png" alt="Modular Settings Window" /><br/>
+      <sub><strong>Modular Settings &amp; Compact Media Notch</strong></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/shot_onboarding.png" alt="4-Step Onboarding" /><br/>
+      <sub><strong>4-Step Welcome Guide (EN / FR)</strong></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Features
 
 | Module | What it does |
