@@ -134,8 +134,8 @@ struct OnboardingView: View {
                         guideBullet(
                             icon: "hand.draw.fill",
                             color: .orange,
-                            title: L10n.t("Glisser-déposer, Bord d'écran & Raccourci", "Drag & Drop, Screen Edge & Shortcut"),
-                            subtitle: L10n.t("Glisse une carte dans n'importe quelle app, clique pour copier, ou révèle la pile au bord de l'écran / via ton raccourci.", "Drag any card into any app, click to copy, or reveal the stack from the screen edge or your shortcut.")
+                            title: L10n.t("Glisser-déposer multiple (⌘+Clic), Bord & Raccourci", "Batch Drag & Drop (⌘+Click), Edge & Shortcut"),
+                            subtitle: L10n.t("Maintiens ⌘ pour sélectionner plusieurs captures et les glisser ensemble d'un coup, ou révèle la pile au bord de l'écran / via ton raccourci.", "Hold ⌘ to select multiple screenshots and drag them all at once, or reveal the stack from the screen edge or your shortcut.")
                         )
                     }
                     .padding(14)

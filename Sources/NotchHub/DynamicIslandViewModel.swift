@@ -137,6 +137,7 @@ final class DynamicIslandViewModel: ObservableObject {
 
     // Clipboard Vault & Vision OCR
     @Published var clipboardEntries: [ClipboardEntry] = []
+    @Published var selectedClipIDs: Set<UUID> = []
     @Published var copiedFlashID: UUID?
     private var lastPasteboardChangeCount: Int = NSPasteboard.general.changeCount
     private var seenScreenshotPaths: Set<String> = []
@@ -588,13 +589,40 @@ final class DynamicIslandViewModel: ObservableObject {
         }
     }
 
+    func toggleSelection(_ entry: ClipboardEntry) {
+        if selectedClipIDs.contains(entry.id) {
+            selectedClipIDs.remove(entry.id)
+        } else {
+            selectedClipIDs.insert(entry.id)
+        }
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .default)
+    }
+
+    func clearSelection() {
+        selectedClipIDs.removeAll()
+    }
+
+    func dragURLsFor(entry: ClipboardEntry, fallbackURL: URL) -> [URL] {
+        if selectedClipIDs.contains(entry.id) && selectedClipIDs.count > 1 {
+            let urls: [URL] = clipboardEntries.compactMap { item in
+                guard selectedClipIDs.contains(item.id) else { return nil }
+                if case .image(let u, _) = item.kind { return u }
+                return nil
+            }
+            return urls.isEmpty ? [fallbackURL] : urls
+        }
+        return [fallbackURL]
+    }
+
     func removeClipboardEntry(_ entry: ClipboardEntry) {
         hideHoverPreview()
+        selectedClipIDs.remove(entry.id)
         clipboardEntries.removeAll { $0.id == entry.id }
     }
 
     func clearClipboardHistory() {
         hideHoverPreview()
+        selectedClipIDs.removeAll()
         clipboardEntries.removeAll()
     }
 

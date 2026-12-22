@@ -315,34 +315,40 @@ struct FloatingHistoryStackView: View {
             if viewModel.clipboardEntries.isEmpty {
                 EmptyView()
             } else if isHorizontal {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: -26) {
-                        ForEach(viewModel.clipboardEntries) { entry in
-                            stackedCard(entry)
-                                .transition(.asymmetric(
-                                    insertion: .scale(scale: 0.82).combined(with: .opacity),
-                                    removal: .opacity
-                                ))
+                VStack(spacing: 4) {
+                    selectionBadgeBar
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: -26) {
+                            ForEach(viewModel.clipboardEntries) { entry in
+                                stackedCard(entry)
+                                    .transition(.asymmetric(
+                                        insertion: .scale(scale: 0.82).combined(with: .opacity),
+                                        removal: .opacity
+                                    ))
+                            }
                         }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .animation(.spring(response: 0.38, dampingFraction: 0.74), value: viewModel.clipboardEntries.map(\.id))
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .animation(.spring(response: 0.38, dampingFraction: 0.74), value: viewModel.clipboardEntries.map(\.id))
                 }
             } else {
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: -28) {
-                        ForEach(viewModel.clipboardEntries) { entry in
-                            stackedCard(entry)
-                                .transition(.asymmetric(
-                                    insertion: .scale(scale: 0.82).combined(with: .opacity),
-                                    removal: .opacity
-                                ))
+                VStack(spacing: 4) {
+                    selectionBadgeBar
+                    ScrollView(.vertical, showsIndicators: false) {
+                        VStack(spacing: -28) {
+                            ForEach(viewModel.clipboardEntries) { entry in
+                                stackedCard(entry)
+                                    .transition(.asymmetric(
+                                        insertion: .scale(scale: 0.82).combined(with: .opacity),
+                                        removal: .opacity
+                                    ))
+                            }
                         }
+                        .padding(.vertical, 16)
+                        .padding(.horizontal, 10)
+                        .animation(.spring(response: 0.38, dampingFraction: 0.74), value: viewModel.clipboardEntries.map(\.id))
                     }
-                    .padding(.vertical, 16)
-                    .padding(.horizontal, 10)
-                    .animation(.spring(response: 0.38, dampingFraction: 0.74), value: viewModel.clipboardEntries.map(\.id))
                 }
             }
         }
@@ -355,9 +361,36 @@ struct FloatingHistoryStackView: View {
     }
 
     @ViewBuilder
+    private var selectionBadgeBar: some View {
+        if !viewModel.selectedClipIDs.isEmpty {
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(accentBlue)
+                Text("\(viewModel.selectedClipIDs.count) sélect.")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.white)
+                Button {
+                    viewModel.clearSelection()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 8.5, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.75))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Color.black.opacity(0.85)))
+            .overlay(Capsule().strokeBorder(accentBlue.opacity(0.85), lineWidth: 1))
+        }
+    }
+
+    @ViewBuilder
     private func stackedCard(_ entry: ClipboardEntry) -> some View {
         let isHovered = hoveredID == entry.id
         let isFlashed = viewModel.copiedFlashID == entry.id
+        let isSelected = viewModel.selectedClipIDs.contains(entry.id)
 
         Group {
             switch entry.kind {
@@ -392,18 +425,39 @@ struct FloatingHistoryStackView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(isFlashed ? accentGreen : (isHovered ? Color.white.opacity(0.95) : Color.white.opacity(0.24)), lineWidth: isHovered || isFlashed ? 1.8 : 0.9)
+                        .strokeBorder(
+                            isSelected ? accentBlue : (isFlashed ? accentGreen : (isHovered ? Color.white.opacity(0.95) : Color.white.opacity(0.24))),
+                            lineWidth: isSelected ? 2.4 : (isHovered || isFlashed ? 1.8 : 0.9)
+                        )
                 )
+                .overlay(alignment: .topLeading) {
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(accentBlue)
+                            .background(Circle().fill(Color.white).padding(2))
+                            .padding(5)
+                    }
+                }
+                .overlay {
+                    MultiFileDragOverlay(
+                        urlsProvider: {
+                            viewModel.hideHoverPreview()
+                            return viewModel.dragURLsFor(entry: entry, fallbackURL: url)
+                        },
+                        previewImage: entry.thumbnail,
+                        onClick: { isCommandPressed in
+                            viewModel.hideHoverPreview()
+                            if isCommandPressed {
+                                viewModel.toggleSelection(entry)
+                            } else {
+                                viewModel.clearSelection()
+                                viewModel.copyEntry(entry)
+                            }
+                        }
+                    )
+                }
                 .overlay(alignment: .topTrailing) { deleteButton(entry: entry, visible: isHovered) }
-                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .onTapGesture {
-                    viewModel.hideHoverPreview()
-                    viewModel.copyEntry(entry)
-                }
-                .onDrag {
-                    viewModel.hideHoverPreview()
-                    return NSItemProvider(object: url as NSURL)
-                }
 
             case .text(let str):
                 VStack(alignment: .leading, spacing: 4) {
@@ -481,5 +535,77 @@ struct FloatingHistoryStackView: View {
             .buttonStyle(.plain)
             .padding(5)
         }
+    }
+}
+
+// MARK: - Native AppKit Multi-File Drag & ⌘+Click Selection Overlay
+
+struct MultiFileDragOverlay: NSViewRepresentable {
+    let urlsProvider: () -> [URL]
+    let previewImage: NSImage?
+    let onClick: (Bool) -> Void
+
+    func makeNSView(context: Context) -> MultiFileDragNSView {
+        let v = MultiFileDragNSView()
+        v.urlsProvider = urlsProvider
+        v.previewImage = previewImage
+        v.onClick = onClick
+        return v
+    }
+
+    func updateNSView(_ nsView: MultiFileDragNSView, context: Context) {
+        nsView.urlsProvider = urlsProvider
+        nsView.previewImage = previewImage
+        nsView.onClick = onClick
+    }
+}
+
+final class MultiFileDragNSView: NSView, NSDraggingSource {
+    var urlsProvider: (() -> [URL])?
+    var previewImage: NSImage?
+    var onClick: ((Bool) -> Void)?
+
+    private var mouseDownEvent: NSEvent?
+    private var didStartDrag = false
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        mouseDownEvent = event
+        didStartDrag = false
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard !didStartDrag, let down = mouseDownEvent else { return }
+        let dx = event.locationInWindow.x - down.locationInWindow.x
+        let dy = event.locationInWindow.y - down.locationInWindow.y
+        guard hypot(dx, dy) > 4.0 else { return }
+
+        didStartDrag = true
+        let urls = urlsProvider?() ?? []
+        guard !urls.isEmpty else { return }
+
+        let items: [NSDraggingItem] = urls.enumerated().map { idx, url in
+            let item = NSDraggingItem(pasteboardWriter: url as NSURL)
+            let img = (idx == 0 ? previewImage : nil) ?? NSImage(contentsOf: url) ?? NSWorkspace.shared.icon(forFile: url.path)
+            let offset = CGFloat(min(idx, 4)) * 6.0
+            let frame = NSRect(x: offset, y: -offset, width: 96, height: 72)
+            item.setDraggingFrame(frame, contents: img)
+            return item
+        }
+        beginDraggingSession(with: items, event: down, source: self)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if !didStartDrag {
+            let cmd = event.modifierFlags.contains(.command)
+            onClick?(cmd)
+        }
+        mouseDownEvent = nil
+        didStartDrag = false
+    }
+
+    func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
+        return .copy
     }
 }

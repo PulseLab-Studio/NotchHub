@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/PulseLab-Studio/NotchHub/releases/latest">
-    <img src="https://img.shields.io/badge/Download-v1.0.0%20(.dmg)-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download v1.0.0" />
+    <img src="https://img.shields.io/badge/Download-v1.0.1%20(.dmg)-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download v1.0.1" />
   </a>
   <img src="https://img.shields.io/badge/macOS-14%2B-111827?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/Swift-100%25%20Native-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift Native" />
@@ -34,7 +34,7 @@ Built 100% natively in **Swift & SwiftUI** by **PulseLab Studio** for macOS 14+ 
 | **Express Compressor** | Drag & drop Images (HEIC/JPG), PDFs, and Videos (hardware HEVC) to shrink file size instantly with customizable quality. |
 | **Format Converter** | Convert **Images ↔ PDF**, **PDF ↔ PNG**, **PDF ↔ DOCX**, and **Videos (HEVC / H.264 / MOV / M4A)** — 100% offline. |
 | **Offline Vision OCR** | Drop any image or screenshot to extract text (Apple Vision) directly to your clipboard in under 0.5s. |
-| **Smart Clipboard & Screenshots** | Auto-captures copies (`⌘C`) and screenshots (`⌘⇧3`/`⌘⇧4`) into a floating stacked-folder list (dockable Left/Right/Top/Bottom) with centered Hover Preview, Screen-Edge trigger, Custom Global Shortcut & Drag-and-Drop. |
+| **Smart Clipboard & Screenshots** | Auto-captures copies (`⌘C`) and screenshots (`⌘⇧3`/`⌘⇧4`) into a floating stacked-folder list (dockable Left/Right/Top/Bottom) with centered Hover Preview, Screen-Edge trigger, Custom Global Shortcut, and **Power-User Multi-Select (`⌘+Click`) & Batch Drag-and-Drop** to move multiple screenshots at once. |
 | **Pomodoro & Timer** | Scroll directly over minutes or seconds to adjust time with haptic feedback. |
 | **Modular Settings & EN/FR** | Dedicated macOS Settings window to toggle any module ON/OFF + automatic English & French UI. |
 
@@ -43,7 +43,7 @@ Built 100% natively in **Swift & SwiftUI** by **PulseLab Studio** for macOS 14+ 
 ## Installation
 
 ### Option 1 — Download Prebuilt `.dmg` (Recommended)
-1. Download **`NotchHub-1.0.0.dmg`** from the [Latest Release](https://github.com/PulseLab-Studio/NotchHub/releases/latest).
+1. Download **`NotchHub-1.0.1.dmg`** from the [Latest Release](https://github.com/PulseLab-Studio/NotchHub/releases/latest).
 2. Drag **NotchHub** into **Applications**.
 3. On first launch (unsigned open-source build), run once in Terminal:
    ```bash
