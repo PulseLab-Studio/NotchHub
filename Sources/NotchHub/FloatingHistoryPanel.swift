@@ -454,6 +454,15 @@ struct FloatingHistoryStackView: View {
                                 viewModel.clearSelection()
                                 viewModel.copyEntry(entry)
                             }
+                        },
+                        onDragMoved: { pt in
+                            guard let screen = NSScreen.main else { return }
+                            let nearNotch = pt.y >= screen.frame.maxY - 90 && abs(pt.x - screen.frame.midX) <= 240
+                            if nearNotch {
+                                viewModel.selectedTab = .tray
+                                viewModel.expand()
+                                viewModel.cancelScheduledCollapse()
+                            }
                         }
                     )
                 }
@@ -544,12 +553,14 @@ struct MultiFileDragOverlay: NSViewRepresentable {
     let urlsProvider: () -> [URL]
     let previewImage: NSImage?
     let onClick: (Bool) -> Void
+    let onDragMoved: (NSPoint) -> Void
 
     func makeNSView(context: Context) -> MultiFileDragNSView {
         let v = MultiFileDragNSView()
         v.urlsProvider = urlsProvider
         v.previewImage = previewImage
         v.onClick = onClick
+        v.onDragMoved = onDragMoved
         return v
     }
 
@@ -557,6 +568,7 @@ struct MultiFileDragOverlay: NSViewRepresentable {
         nsView.urlsProvider = urlsProvider
         nsView.previewImage = previewImage
         nsView.onClick = onClick
+        nsView.onDragMoved = onDragMoved
     }
 }
 
@@ -564,6 +576,7 @@ final class MultiFileDragNSView: NSView, NSDraggingSource {
     var urlsProvider: (() -> [URL])?
     var previewImage: NSImage?
     var onClick: ((Bool) -> Void)?
+    var onDragMoved: ((NSPoint) -> Void)?
 
     private var mouseDownEvent: NSEvent?
     private var didStartDrag = false
@@ -586,7 +599,9 @@ final class MultiFileDragNSView: NSView, NSDraggingSource {
         guard !urls.isEmpty else { return }
 
         let items: [NSDraggingItem] = urls.enumerated().map { idx, url in
-            let item = NSDraggingItem(pasteboardWriter: url as NSURL)
+            let pbItem = NSPasteboardItem()
+            pbItem.setString(url.absoluteString, forType: .fileURL)
+            let item = NSDraggingItem(pasteboardWriter: pbItem)
             let img = (idx == 0 ? previewImage : nil) ?? NSImage(contentsOf: url) ?? NSWorkspace.shared.icon(forFile: url.path)
             let offset = CGFloat(min(idx, 4)) * 6.0
             let frame = NSRect(x: offset, y: -offset, width: 96, height: 72)
@@ -606,6 +621,10 @@ final class MultiFileDragNSView: NSView, NSDraggingSource {
     }
 
     func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
-        return .copy
+        return [.copy, .generic]
+    }
+
+    func draggingSession(_ session: NSDraggingSession, movedTo screenPoint: NSPoint) {
+        onDragMoved?(screenPoint)
     }
 }

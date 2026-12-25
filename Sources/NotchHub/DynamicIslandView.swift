@@ -605,24 +605,9 @@ struct DynamicIslandView: View {
                         HStack(spacing: 6) {
                             ForEach(viewModel.droppedFiles) { item in
                                 VStack(spacing: 3) {
-                                    ZStack(alignment: .topTrailing) {
-                                        Image(nsImage: item.icon)
-                                            .resizable()
-                                            .frame(width: 34, height: 34)
-                                            .onTapGesture {
-                                                viewModel.openDroppedFile(item)
-                                            }
-
-                                        Button {
-                                            viewModel.removeDroppedFile(item)
-                                        } label: {
-                                            Image(systemName: "xmark.circle.fill")
-                                                .font(.system(size: 11))
-                                                .foregroundStyle(.white.opacity(0.85))
-                                        }
-                                        .buttonStyle(.plain)
-                                        .offset(x: 4, y: -4)
-                                    }
+                                    Image(nsImage: item.icon)
+                                        .resizable()
+                                        .frame(width: 34, height: 34)
 
                                     Text(item.name)
                                         .font(.system(size: 9, weight: .medium))
@@ -632,10 +617,26 @@ struct DynamicIslandView: View {
                                 }
                                 .padding(5)
                                 .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.white.opacity(0.08)))
-                                .onDrag {
-                                    NSItemProvider(object: item.url as NSURL)
+                                .overlay {
+                                    MultiFileDragOverlay(
+                                        urlsProvider: { viewModel.droppedFiles.map(\.url) },
+                                        previewImage: item.icon,
+                                        onClick: { _ in viewModel.openDroppedFile(item) },
+                                        onDragMoved: { _ in }
+                                    )
                                 }
-                                .help("Glisse vers une app ou clique pour ouvrir")
+                                .overlay(alignment: .topTrailing) {
+                                    Button {
+                                        viewModel.removeDroppedFile(item)
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .font(.system(size: 11))
+                                            .foregroundStyle(.white.opacity(0.85))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .padding(2)
+                                }
+                                .help("Glisse pour déplacer tous les fichiers du dépôt ensemble (ou clique pour ouvrir)")
                             }
                         }
                     }

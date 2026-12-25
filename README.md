@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/PulseLab-Studio/NotchHub/releases/latest">
-    <img src="https://img.shields.io/badge/Download-v1.0.1%20(.dmg)-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download v1.0.1" />
+    <img src="https://img.shields.io/badge/Download-v1.0.2%20(.dmg)-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download v1.0.2" />
   </a>
   <img src="https://img.shields.io/badge/macOS-14%2B-111827?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/Swift-100%25%20Native-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift Native" />
@@ -70,7 +70,7 @@ Built 100% natively in **Swift & SwiftUI** by **PulseLab Studio** for macOS 14+ 
 ## Installation
 
 ### Option 1 — Download Prebuilt `.dmg` (Recommended)
-1. Download **`NotchHub-1.0.1.dmg`** from the [Latest Release](https://github.com/PulseLab-Studio/NotchHub/releases/latest).
+1. Download **`NotchHub-1.0.2.dmg`** from the [Latest Release](https://github.com/PulseLab-Studio/NotchHub/releases/latest).
 2. Drag **NotchHub** into **Applications**.
 3. On first launch (unsigned open-source build), run once in Terminal:
    ```bash
