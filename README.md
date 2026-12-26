@@ -24,6 +24,11 @@
 Built 100% natively in **Swift & SwiftUI** by **PulseLab Studio** for macOS 14+ (notched and non-notched displays). Zero telemetry, zero subscriptions, 100% offline.
 
 ---
+## Demo
+
+
+https://github.com/user-attachments/assets/71f332f1-29bd-436e-8d2c-8366250cfe6f
+
 
 ## Screenshots
 
