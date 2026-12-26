@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/PulseLab-Studio/NotchHub/releases/latest">
-    <img src="https://img.shields.io/badge/Download-v1.0.3%20(.dmg)-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download v1.0.3" />
+    <img src="https://img.shields.io/badge/Download-v1.0.4%20(.dmg)-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download v1.0.4" />
   </a>
   <img src="https://img.shields.io/badge/macOS-14%2B-111827?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/Swift-100%25%20Native-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift Native" />
@@ -81,7 +81,7 @@ https://github.com/user-attachments/assets/71f332f1-29bd-436e-8d2c-8366250cfe6f
 ## Installation
 
 ### Option 1 — Download Prebuilt `.dmg` (Recommended)
-1. Download **`NotchHub-1.0.3.dmg`** from [GitHub Releases](https://github.com/PulseLab-Studio/NotchHub/releases/latest) or via [Gumroad (Pay What You Want — $0+)](https://pulselabstudio.gumroad.com/l/notchhub).
+1. Download **`NotchHub-1.0.4.dmg`** from [GitHub Releases](https://github.com/PulseLab-Studio/NotchHub/releases/latest) or via [Gumroad (Pay What You Want — $0+)](https://pulselabstudio.gumroad.com/l/notchhub).
 2. Drag **NotchHub** into **Applications**.
 3. On first launch (unsigned open-source build), run once in Terminal:
    ```bash

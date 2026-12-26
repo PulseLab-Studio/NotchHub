@@ -23,7 +23,7 @@ final class DynamicIslandSettingsWindowController {
             backing: .buffered,
             defer: false
         )
-        w.title = "Réglages — NotchHub"
+        w.title = L10n.t("Réglages — NotchHub", "Settings — NotchHub")
         w.isReleasedWhenClosed = false
         w.center()
         w.contentViewController = NSHostingController(rootView: DynamicIslandSettingsView(viewModel: viewModel))
@@ -58,9 +58,9 @@ struct DynamicIslandSettingsView: View {
                         .frame(width: 44, height: 44)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accentBlue.opacity(0.14)))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Réglages NotchHub")
+                        Text(L10n.t("Réglages NotchHub", "NotchHub Settings"))
                             .font(.system(size: 20, weight: .bold))
-                        Text("Personnalise tes modules, ton historique flottant et ton convertisseur.")
+                        Text(L10n.t("Personnalise tes modules, ton historique flottant et ton convertisseur.", "Customize your modules, floating stack, and converter."))
                             .font(.system(size: 12.5))
                             .foregroundStyle(.secondary)
                     }
@@ -69,7 +69,7 @@ struct DynamicIslandSettingsView: View {
                     Button {
                         NSApp.terminate(nil)
                     } label: {
-                        Label("Quitter", systemImage: "power")
+                        Label(L10n.t("Quitter", "Quit"), systemImage: "power")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.red)
                             .padding(.horizontal, 12)
@@ -77,7 +77,7 @@ struct DynamicIslandSettingsView: View {
                             .background(Capsule().fill(Color.red.opacity(0.14)))
                     }
                     .buttonStyle(.plain)
-                    .help("Quitter NotchHub")
+                    .help(L10n.t("Quitter NotchHub", "Quit NotchHub"))
                 }
 
                 // Bandeau de soutien discret en haut des réglages
@@ -88,9 +88,9 @@ struct DynamicIslandSettingsView: View {
                         .frame(width: 34, height: 34)
                         .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color(red: 1.0, green: 0.87, blue: 0.0)))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Soutenir PulseLab Studio")
+                        Text(L10n.t("Soutenir PulseLab Studio", "Support PulseLab Studio"))
                             .font(.system(size: 13, weight: .bold))
-                        Text("NotchHub est 100 % gratuit et open source — un café aide à financer les mises à jour.")
+                        Text(L10n.t("NotchHub est 100 % gratuit et open source — un café aide à financer les mises à jour.", "NotchHub is 100% free & open source — a coffee helps fund future updates."))
                             .font(.system(size: 11.5))
                             .foregroundStyle(.secondary)
                     }
@@ -100,7 +100,7 @@ struct DynamicIslandSettingsView: View {
                             NSWorkspace.shared.open(url)
                         }
                     } label: {
-                        Label("Offrir un café", systemImage: "heart.fill")
+                        Label(L10n.t("Offrir un café", "Buy a Coffee"), systemImage: "heart.fill")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.black.opacity(0.9))
                             .padding(.horizontal, 12)
@@ -120,29 +120,29 @@ struct DynamicIslandSettingsView: View {
                 )
 
                 // 1. Modules actifs
-                settingsCard(title: "MODULES ACTIFS") {
-                    moduleRow("Dépôt temporaire", subtitle: "Zone de glisser-déposer rapide dans l'encoche", icon: "tray.and.arrow.down.fill", color: accentBlue, isOn: $viewModel.enableShelf)
+                settingsCard(title: L10n.t("MODULES ACTIFS", "ACTIVE MODULES")) {
+                    moduleRow(L10n.t("Dépôt temporaire", "File Shelf"), subtitle: L10n.t("Zone de glisser-déposer rapide dans l'encoche", "Quick temporary drag-and-drop shelf in the notch"), icon: "tray.and.arrow.down.fill", color: accentBlue, isOn: $viewModel.enableShelf)
                     Divider()
-                    moduleRow("AirDrop Express", subtitle: "Envoyer des fichiers vers ton iPhone en 1 glissement", icon: "dot.radiowaves.left.and.right", color: accentBlue, isOn: $viewModel.enableAirDrop)
+                    moduleRow("AirDrop Express", subtitle: L10n.t("Envoyer des fichiers vers ton iPhone en 1 glissement", "Send files to your iPhone in one drag"), icon: "dot.radiowaves.left.and.right", color: accentBlue, isOn: $viewModel.enableAirDrop)
                     Divider()
-                    moduleRow("Compresseur Express", subtitle: "Réduire le poids des images, PDF et vidéos par glisser-déposer", icon: "arrow.down.right.and.arrow.up.left", color: accentGreen, isOn: $viewModel.enableCompressor)
+                    moduleRow(L10n.t("Compresseur Express", "Express Compressor"), subtitle: L10n.t("Réduire le poids des images, PDF et vidéos par glisser-déposer", "Shrink images, PDFs, and videos via drag-and-drop"), icon: "arrow.down.right.and.arrow.up.left", color: accentGreen, isOn: $viewModel.enableCompressor)
                     Divider()
-                    moduleRow("Convertisseur", subtitle: "Convertir images, PDF, DOCX et vidéos par glisser-déposer", icon: "arrow.triangle.2.circlepath", color: accentBlue, isOn: $viewModel.enableConverter)
+                    moduleRow(L10n.t("Convertisseur", "Format Converter"), subtitle: L10n.t("Convertir images, PDF, DOCX et vidéos par glisser-déposer", "Convert images, PDFs, DOCX, and videos offline"), icon: "arrow.triangle.2.circlepath", color: accentBlue, isOn: $viewModel.enableConverter)
                     Divider()
-                    moduleRow("OCR Texte (Vision)", subtitle: "Extraire le texte d'une capture d'écran hors-ligne", icon: "text.viewfinder", color: accentAmber, isOn: $viewModel.enableOCR)
+                    moduleRow(L10n.t("OCR Texte (Vision)", "Text OCR (Vision)"), subtitle: L10n.t("Extraire le texte d'une capture d'écran hors-ligne", "Extract text from any screenshot offline"), icon: "text.viewfinder", color: accentAmber, isOn: $viewModel.enableOCR)
                     Divider()
-                    moduleRow("Historique Copiés & Captures", subtitle: "Retrouver tes copies (⌘C) et captures d'écran (⌘⇧4)", icon: "doc.on.clipboard", color: accentBlue, isOn: $viewModel.enableClipboard)
+                    moduleRow(L10n.t("Historique Copiés & Captures", "Clipboard & Screenshot History"), subtitle: L10n.t("Retrouver tes copies (⌘C) et captures d'écran (⌘⇧4)", "Access your copies (⌘C) and screenshots (⌘⇧4)"), icon: "doc.on.clipboard", color: accentBlue, isOn: $viewModel.enableClipboard)
                     Divider()
-                    moduleRow("Chrono (Pomodoro & Minuteur)", subtitle: "Minuteur et sessions Focus réglables au scroll", icon: "timer", color: .red, isOn: $viewModel.enableChrono)
+                    moduleRow(L10n.t("Chrono (Pomodoro & Minuteur)", "Timer (Pomodoro & Countdown)"), subtitle: L10n.t("Minuteur et sessions Focus réglables au scroll", "Scroll-wheel timer and Focus sessions"), icon: "timer", color: .red, isOn: $viewModel.enableChrono)
                 }
 
                 // 2. Historique (Affichage, Bord & Raccourci)
-                settingsCard(title: "HISTORIQUE (COPIÉS & CAPTURES)") {
+                settingsCard(title: L10n.t("HISTORIQUE (COPIÉS & CAPTURES)", "HISTORY (CLIPBOARD & SCREENSHOTS)")) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Mode d'affichage")
+                            Text(L10n.t("Mode d'affichage", "Display Mode"))
                                 .font(.system(size: 13, weight: .semibold))
-                            Text("Dans l'îlot ou en pile flottante qui apparaît automatiquement")
+                            Text(L10n.t("Dans l'îlot ou en pile flottante qui apparaît automatiquement", "Inside the notch or as an auto-peeking floating stack"))
                                 .font(.system(size: 11.5))
                                 .foregroundStyle(.secondary)
                         }
@@ -153,7 +153,7 @@ struct DynamicIslandSettingsView: View {
                                 Button {
                                     viewModel.historyDisplayMode = mode
                                 } label: {
-                                    Text(mode.rawValue)
+                                    Text(mode.displayName)
                                         .font(.system(size: 12, weight: .semibold))
                                         .foregroundStyle(active ? .white : .primary.opacity(0.8))
                                         .padding(.horizontal, 12)
@@ -169,9 +169,9 @@ struct DynamicIslandSettingsView: View {
                         Divider()
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Position sur l'écran")
+                                Text(L10n.t("Position sur l'écran", "Screen Edge"))
                                     .font(.system(size: 13, weight: .semibold))
-                                Text("Pousse la souris contre ce bord pour faire apparaître la liste")
+                                Text(L10n.t("Pousse la souris contre ce bord pour faire apparaître la liste", "Push your cursor against this edge to reveal the stack"))
                                     .font(.system(size: 11.5))
                                     .foregroundStyle(.secondary)
                             }
@@ -182,7 +182,7 @@ struct DynamicIslandSettingsView: View {
                                     Button {
                                         viewModel.historyScreenEdge = edge
                                     } label: {
-                                        Text(edge.rawValue)
+                                        Text(edge.displayName)
                                             .font(.system(size: 11.5, weight: .semibold))
                                             .foregroundStyle(active ? .white : .primary.opacity(0.8))
                                             .padding(.horizontal, 10)
@@ -197,9 +197,9 @@ struct DynamicIslandSettingsView: View {
                         Divider()
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Raccourci clavier global")
+                                Text(L10n.t("Raccourci clavier global", "Global Keyboard Shortcut"))
                                     .font(.system(size: 13, weight: .semibold))
-                                Text("Clique puis appuie sur ta combinaison (Échap annule, ⌫ efface)")
+                                Text(L10n.t("Clique puis appuie sur ta combinaison (Échap annule, ⌫ efface)", "Click then press your shortcut (Esc cancels, ⌫ clears)"))
                                     .font(.system(size: 11.5))
                                     .foregroundStyle(.secondary)
                             }
@@ -207,7 +207,7 @@ struct DynamicIslandSettingsView: View {
                             Button {
                                 viewModel.isRecordingHistoryShortcut.toggle()
                             } label: {
-                                Text(viewModel.isRecordingHistoryShortcut ? "Appuie sur tes touches…" : (viewModel.historyShortcut?.displayString ?? "Définir un raccourci"))
+                                Text(viewModel.isRecordingHistoryShortcut ? L10n.t("Appuie sur tes touches…", "Press shortcut…") : (viewModel.historyShortcut?.displayString ?? L10n.t("Définir un raccourci", "Set Shortcut")))
                                     .font(.system(size: 12, weight: .bold))
                                     .foregroundStyle(viewModel.isRecordingHistoryShortcut ? .white : accentAmber)
                                     .padding(.horizontal, 12)
@@ -221,9 +221,9 @@ struct DynamicIslandSettingsView: View {
                     Divider()
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Dossier des captures d'écran")
+                            Text(L10n.t("Dossier des captures d'écran", "Screenshots Folder"))
                                 .font(.system(size: 13, weight: .semibold))
-                            Text("Enregistrées directement ici sans passer par le Bureau")
+                            Text(L10n.t("Enregistrées directement ici sans passer par le Bureau", "Saved directly here without cluttering your Desktop"))
                                 .font(.system(size: 11.5))
                                 .foregroundStyle(.secondary)
                         }
@@ -231,7 +231,7 @@ struct DynamicIslandSettingsView: View {
                         Button {
                             viewModel.openScreenshotsFolder()
                         } label: {
-                            Label("Ouvrir dans le Finder", systemImage: "folder.fill")
+                            Label(L10n.t("Ouvrir dans le Finder", "Reveal in Finder"), systemImage: "folder.fill")
                                 .font(.system(size: 11.5, weight: .semibold))
                                 .foregroundStyle(accentBlue)
                                 .padding(.horizontal, 11)
@@ -243,9 +243,9 @@ struct DynamicIslandSettingsView: View {
                 }
 
                 // 3. Compresseur Express
-                settingsCard(title: "COMPRESSEUR EXPRESS") {
+                settingsCard(title: L10n.t("COMPRESSEUR EXPRESS", "EXPRESS COMPRESSOR")) {
                     HStack(spacing: 10) {
-                        Label("Niveau de compression", systemImage: "slider.horizontal.3")
+                        Label(L10n.t("Niveau de compression", "Compression Level"), systemImage: "slider.horizontal.3")
                             .font(.system(size: 13, weight: .semibold))
                         Spacer()
                         HStack(spacing: 5) {
@@ -254,7 +254,7 @@ struct DynamicIslandSettingsView: View {
                                 Button {
                                     viewModel.compressionLevel = lvl
                                 } label: {
-                                    Text(lvl.rawValue)
+                                    Text(lvl.displayName)
                                         .font(.system(size: 11.5, weight: .semibold))
                                         .foregroundStyle(active ? .white : .primary.opacity(0.8))
                                         .padding(.horizontal, 10)
@@ -265,15 +265,15 @@ struct DynamicIslandSettingsView: View {
                             }
                         }
                     }
-                    Text("Légère = haute qualité (1080p) • Équilibrée = meilleur compromis (1080p HEVC) • Maximale = poids minimum (720p). Ne crée jamais de fichier plus lourd que l'original.")
+                    Text(L10n.t("Légère = haute qualité (1080p) • Équilibrée = meilleur compromis (1080p HEVC) • Maximale = poids minimum (720p). Ne crée jamais de fichier plus lourd que l'original.", "Light = high quality (1080p) • Balanced = best ratio (1080p HEVC) • Maximum = smallest size (720p). Never outputs a file larger than the original."))
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                 }
 
                 // 4. Convertisseur Express
-                settingsCard(title: "CONVERTISSEUR EXPRESS") {
+                settingsCard(title: L10n.t("CONVERTISSEUR EXPRESS", "EXPRESS CONVERTER")) {
                     HStack {
-                        Label("Format cible Images", systemImage: "photo")
+                        Label(L10n.t("Format cible Images", "Image Target Format"), systemImage: "photo")
                             .font(.system(size: 13, weight: .semibold))
                         Spacer()
                         HStack(spacing: 5) {
@@ -297,7 +297,7 @@ struct DynamicIslandSettingsView: View {
                     Divider()
 
                     HStack {
-                        Label("Format cible Vidéos", systemImage: "film")
+                        Label(L10n.t("Format cible Vidéos", "Video Target Format"), systemImage: "film")
                             .font(.system(size: 13, weight: .semibold))
                         Spacer()
                         HStack(spacing: 5) {
@@ -321,7 +321,7 @@ struct DynamicIslandSettingsView: View {
                     Divider()
 
                     HStack {
-                        Label("Format cible PDF", systemImage: "doc.richtext")
+                        Label(L10n.t("Format cible PDF", "PDF Target Format"), systemImage: "doc.richtext")
                             .font(.system(size: 13, weight: .semibold))
                         Spacer()
                         HStack(spacing: 5) {
@@ -342,30 +342,30 @@ struct DynamicIslandSettingsView: View {
                         }
                     }
 
-                    Text("Glisser un .docx / .doc / .rtf le convertit automatiquement en PDF. Choisir « PDF » pour Images convertit tes PNG/JPG en PDF (plusieurs images = 1 seul PDF).")
+                    Text(L10n.t("Glisser un .docx / .doc / .rtf le convertit automatiquement en PDF. Choisir « PDF » pour Images convertit tes PNG/JPG en PDF (plusieurs images = 1 seul PDF).", "Dropping a .docx / .doc / .rtf automatically converts it to PDF. Setting Image target to PDF merges dropped PNG/JPG images into a single PDF."))
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                 }
 
                 // 4. Pauses Pomodoro
-                settingsCard(title: "PAUSES POMODORO") {
+                settingsCard(title: L10n.t("PAUSES POMODORO", "POMODORO BREAKS")) {
                     HStack(spacing: 20) {
-                        stepperRow("Pause courte", value: $viewModel.shortBreakMinutes, step: 1, color: accentGreen)
+                        stepperRow(L10n.t("Pause courte", "Short Break"), value: $viewModel.shortBreakMinutes, step: 1, color: accentGreen)
                         Divider().frame(height: 28)
-                        stepperRow("Pause longue", value: $viewModel.longBreakMinutes, step: 5, color: accentBlue)
+                        stepperRow(L10n.t("Pause longue", "Long Break"), value: $viewModel.longBreakMinutes, step: 5, color: accentBlue)
                     }
-                    Text("Astuce : la durée Focus se règle directement en défilant ↕ sur le chrono dans l'îlot.")
+                    Text(L10n.t("Astuce : la durée Focus se règle directement en défilant ↕ sur le chrono dans l'îlot.", "Tip: Scroll ↕ directly over the timer digits in the notch to adjust Focus duration."))
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                 }
 
                 // 5. Général
-                settingsCard(title: "GÉNÉRAL") {
+                settingsCard(title: L10n.t("GÉNÉRAL", "GENERAL")) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Lancer au démarrage")
+                            Text(L10n.t("Lancer au démarrage", "Launch at Login"))
                                 .font(.system(size: 13, weight: .semibold))
-                            Text("Démarre automatiquement NotchHub à l'ouverture du Mac")
+                            Text(L10n.t("Démarre automatiquement NotchHub à l'ouverture du Mac", "Automatically start NotchHub when you log in"))
                                 .font(.system(size: 11.5))
                                 .foregroundStyle(.secondary)
                         }
@@ -385,7 +385,7 @@ struct DynamicIslandSettingsView: View {
                         Button {
                             viewModel.openOnboardingWindow()
                         } label: {
-                            Label("Revoir le guide de bienvenue", systemImage: "hand.wave.fill")
+                            Label(L10n.t("Revoir le guide de bienvenue", "Show Welcome Guide"), systemImage: "hand.wave.fill")
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(accentBlue)
                                 .padding(.horizontal, 12)
@@ -398,7 +398,7 @@ struct DynamicIslandSettingsView: View {
                         Button {
                             NSApp.terminate(nil)
                         } label: {
-                            Label("Quitter NotchHub", systemImage: "power")
+                            Label(L10n.t("Quitter NotchHub", "Quit NotchHub"), systemImage: "power")
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(.red)
                                 .padding(.horizontal, 14)

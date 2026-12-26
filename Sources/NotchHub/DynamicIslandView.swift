@@ -259,7 +259,7 @@ struct DynamicIslandView: View {
                         .background(Circle().fill(Color.white.opacity(0.10)))
                 }
                 .buttonStyle(.plain)
-                .help("Ouvrir les réglages")
+                .help(L10n.t("Ouvrir les réglages", "Open Settings"))
             }
             .padding(.horizontal, 16)
 
@@ -335,7 +335,7 @@ struct DynamicIslandView: View {
                                 .font(.system(size: 9.5, weight: .medium))
                                 .foregroundStyle(.white.opacity(0.45))
                             if media.isPlaying {
-                                Text("EN LECTURE")
+                                Text(L10n.t("EN LECTURE", "PLAYING"))
                                     .font(.system(size: 8.5, weight: .bold))
                                     .foregroundStyle(brand.color)
                                     .padding(.horizontal, 6)
@@ -352,7 +352,7 @@ struct DynamicIslandView: View {
                                     .foregroundStyle(.white.opacity(0.6))
                             }
                             .buttonStyle(.plain)
-                            .help("Ouvrir l'onglet")
+                            .help(L10n.t("Ouvrir l'onglet", "Open Tab"))
                         }
 
                         Text(media.tabTitle)
@@ -391,7 +391,7 @@ struct DynamicIslandView: View {
                         }
 
                         HStack(spacing: 6) {
-                            browserControlButton(symbol: "backward.end.fill", help: "Précédent") {
+                            browserControlButton(symbol: "backward.end.fill", help: L10n.t("Précédent", "Previous")) {
                                 viewModel.sendBrowserAction(.previousTrack)
                             }
 
@@ -414,11 +414,11 @@ struct DynamicIslandView: View {
                                 viewModel.sendBrowserAction(.seekForward)
                             }
 
-                            browserControlButton(symbol: "forward.end.fill", help: "Suivant") {
+                            browserControlButton(symbol: "forward.end.fill", help: L10n.t("Suivant", "Next")) {
                                 viewModel.sendBrowserAction(.nextTrack)
                             }
 
-                            browserControlButton(symbol: media.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", help: "Muet") {
+                            browserControlButton(symbol: media.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", help: L10n.t("Muet", "Mute")) {
                                 viewModel.sendBrowserAction(.toggleMute)
                             }
 
@@ -435,7 +435,7 @@ struct DynamicIslandView: View {
                                     )
                             }
                             .buttonStyle(.plain)
-                            .help(media.isLooping ? "Lecture en boucle activée" : "Activer la lecture en boucle")
+                            .help(media.isLooping ? L10n.t("Lecture en boucle activée", "Loop enabled") : L10n.t("Activer la lecture en boucle", "Enable loop"))
 
                             Button {
                                 viewModel.showingPlaylist.toggle()
@@ -461,7 +461,7 @@ struct DynamicIslandView: View {
                                 )
                             }
                             .buttonStyle(.plain)
-                            .help("Afficher la liste de lecture")
+                            .help(L10n.t("Afficher la liste de lecture", "Show playlist"))
 
                             Spacer()
                         }
@@ -477,7 +477,7 @@ struct DynamicIslandView: View {
                             Image(systemName: "music.note.list")
                                 .font(.system(size: 11))
                                 .foregroundStyle(.white.opacity(0.45))
-                            Text("Aucune liste de lecture détectée sur cette page (ouvre une playlist YouTube, YouTube Music ou SoundCloud).")
+                            Text(L10n.t("Aucune liste de lecture détectée sur cette page (ouvre une playlist YouTube, YouTube Music ou SoundCloud).", "No playlist detected on this page (open a YouTube, YouTube Music, or SoundCloud playlist)."))
                                 .font(.system(size: 10.5))
                                 .foregroundStyle(.white.opacity(0.5))
                                 .lineLimit(2)
@@ -533,10 +533,10 @@ struct DynamicIslandView: View {
                         .font(.system(size: 24))
                         .foregroundStyle(.white.opacity(0.35))
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Aucun navigateur actif")
+                        Text(L10n.t("Aucun navigateur actif", "No active media"))
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.85))
-                        Text("Ouvre une vidéo ou un audio dans Safari, Chrome, Brave ou Arc.")
+                        Text(L10n.t("Ouvre une vidéo ou un audio dans Safari, Chrome, Brave ou Arc.", "Play audio or video in Safari, Chrome, Brave, Arc, Spotify, or Apple Music."))
                             .font(.system(size: 11))
                             .foregroundStyle(.white.opacity(0.48))
                             .lineLimit(2)
@@ -580,10 +580,10 @@ struct DynamicIslandView: View {
                     Image(systemName: "arrow.down.doc.fill")
                         .font(.system(size: 18))
                         .foregroundStyle(viewModel.isDragHovering ? accentGreen : Color.white.opacity(0.75))
-                    Text("Dépôt temporaire")
+                    Text(L10n.t("Dépôt temporaire", "File Shelf"))
                         .font(.system(size: 11.5, weight: .semibold))
                         .foregroundStyle(.white)
-                    Text("Glisse tes fichiers ici")
+                    Text(L10n.t("Glisse tes fichiers ici", "Drop files here"))
                         .font(.system(size: 9.5))
                         .foregroundStyle(.white.opacity(0.45))
                 }
@@ -636,7 +636,7 @@ struct DynamicIslandView: View {
                                     .buttonStyle(.plain)
                                     .padding(2)
                                 }
-                                .help("Glisse pour déplacer tous les fichiers du dépôt ensemble (ou clique pour ouvrir)")
+                                .help(L10n.t("Glisse pour déplacer tous les fichiers du dépôt ensemble (ou clique pour ouvrir)", "Drag to move all shelf files together (or click to open)"))
                             }
                         }
                     }
@@ -652,7 +652,7 @@ struct DynamicIslandView: View {
                                 .background(Circle().fill(accentBlue.opacity(0.18)))
                         }
                         .buttonStyle(.plain)
-                        .help("Envoyer tous les fichiers par AirDrop")
+                        .help(L10n.t("Envoyer tous les fichiers par AirDrop", "Send all files via AirDrop"))
 
                         Button {
                             viewModel.clearDroppedFiles()
@@ -664,7 +664,7 @@ struct DynamicIslandView: View {
                                 .background(Circle().fill(Color.white.opacity(0.10)))
                         }
                         .buttonStyle(.plain)
-                        .help("Vider le dépôt")
+                        .help(L10n.t("Vider le dépôt", "Clear shelf"))
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -682,7 +682,7 @@ struct DynamicIslandView: View {
                     Text("AirDrop")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(.white)
-                    Text("Glisse / clic")
+                    Text(L10n.t("Glisse / clic", "Drop / click"))
                         .font(.system(size: 9))
                         .foregroundStyle(.white.opacity(0.55))
                 }
@@ -713,7 +713,7 @@ struct DynamicIslandView: View {
             .onDrop(of: [.fileURL], isTargeted: $viewModel.isAirDropHovering) { providers in
                 handleAirDrop(providers: providers)
             }
-            .help("Glisse un fichier ici ou clique pour l'envoyer par AirDrop vers ton iPhone")
+            .help(L10n.t("Glisse un fichier ici ou clique pour l'envoyer par AirDrop vers ton iPhone", "Drop a file or click to send via AirDrop to your iPhone"))
             }
 
             // Right column: Express Compressor / Converter (top) + Vision OCR (bottom)
@@ -734,11 +734,11 @@ struct DynamicIslandView: View {
                                 .foregroundStyle(viewModel.isCompressHovering ? Color.white : accentGreen)
                         }
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(viewModel.compressStatusText ?? "Compresser")
+                            Text(viewModel.compressStatusText ?? L10n.t("Compresser", "Compress"))
                                 .font(.system(size: 10, weight: .bold))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            Text("Img•PDF•Vidéo")
+                            Text(L10n.t("Img•PDF•Vidéo", "Img•PDF•Video"))
                                 .font(.system(size: 7.5, weight: .medium))
                                 .foregroundStyle(.white.opacity(0.60))
                                 .lineLimit(1)
@@ -759,7 +759,7 @@ struct DynamicIslandView: View {
                 .onDrop(of: [.fileURL], isTargeted: $viewModel.isCompressHovering) { providers in
                     handleCompressDrop(providers: providers)
                 }
-                .help("Glisse une image, un PDF ou une vidéo pour le compresser")
+                .help(L10n.t("Glisse une image, un PDF ou une vidéo pour le compresser", "Drop an image, PDF, or video to compress"))
                 }
 
                 if viewModel.enableConverter {
@@ -777,7 +777,7 @@ struct DynamicIslandView: View {
                                 .foregroundStyle(viewModel.isConvertHovering ? Color.white : accentGreen)
                         }
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(viewModel.convertStatusText ?? "Convertir")
+                            Text(viewModel.convertStatusText ?? L10n.t("Convertir", "Convert"))
                                 .font(.system(size: 10.5, weight: .bold))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
@@ -802,7 +802,7 @@ struct DynamicIslandView: View {
                 .onDrop(of: [.fileURL], isTargeted: $viewModel.isConvertHovering) { providers in
                     handleConvertDrop(providers: providers)
                 }
-                .help("Glisse une image ou vidéo pour la convertir")
+                .help(L10n.t("Glisse une image ou vidéo pour la convertir", "Drop an image, PDF, DOCX, or video to convert"))
                 }
 
                 if viewModel.enableOCR {
@@ -819,7 +819,7 @@ struct DynamicIslandView: View {
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(viewModel.isOCRHovering ? Color.white : accentAmber)
                         }
-                        Text(viewModel.ocrStatusText ?? "OCR Texte")
+                        Text(viewModel.ocrStatusText ?? L10n.t("OCR Texte", "Vision OCR"))
                             .font(.system(size: 10.5, weight: .bold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
@@ -839,7 +839,7 @@ struct DynamicIslandView: View {
                 .onDrop(of: [.fileURL], isTargeted: $viewModel.isOCRHovering) { providers in
                     handleOCRDrop(providers: providers)
                 }
-                .help("Glisse une image/capture pour copier son texte (Apple Vision)")
+                .help(L10n.t("Glisse une image/capture pour copier son texte (Apple Vision)", "Drop an image or screenshot to copy its text (Apple Vision)"))
                 }
             }
             }
@@ -903,16 +903,16 @@ struct DynamicIslandView: View {
     private var clipboardTab: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("COPIÉS & CAPTURES D'ÉCRAN")
+                Text(L10n.t("COPIÉS & CAPTURES D'ÉCRAN", "CLIPBOARD & SCREENSHOTS"))
                     .font(.system(size: 9, weight: .bold))
                     .foregroundStyle(.white.opacity(0.55))
                     .tracking(0.6)
                 Spacer()
                 if !viewModel.clipboardEntries.isEmpty {
-                    Text("Glisse ou clique")
+                    Text(L10n.t("Glisse ou clique", "Drag or click"))
                         .font(.system(size: 9))
                         .foregroundStyle(.white.opacity(0.40))
-                    Button("Effacer") {
+                    Button(L10n.t("Effacer", "Clear")) {
                         viewModel.clearClipboardHistory()
                     }
                     .buttonStyle(.plain)
@@ -926,7 +926,7 @@ struct DynamicIslandView: View {
                     Image(systemName: "photo.on.rectangle.angled")
                         .font(.system(size: 20))
                         .foregroundStyle(.white.opacity(0.35))
-                    Text("Tes copies (⌘C) et captures d'écran (⌘⇧4) apparaîtront ici")
+                    Text(L10n.t("Tes copies (⌘C) et captures d'écran (⌘⇧4) apparaîtront ici", "Your copies (⌘C) and screenshots (⌘⇧4) will appear here"))
                         .font(.system(size: 11))
                         .foregroundStyle(.white.opacity(0.50))
                 }
@@ -981,7 +981,7 @@ struct DynamicIslandView: View {
                     Image(systemName: isFlashed ? "checkmark.circle.fill" : "camera.viewfinder")
                         .font(.system(size: 9))
                         .foregroundStyle(isFlashed ? accentGreen : .white.opacity(0.85))
-                    Text(isFlashed ? "Copié !" : title)
+                    Text(isFlashed ? L10n.t("Copié !", "Copied!") : title)
                         .font(.system(size: 9, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
@@ -1012,7 +1012,7 @@ struct DynamicIslandView: View {
                     }
                     .buttonStyle(.plain)
                     .padding(5)
-                    .help("Supprimer de l'historique")
+                    .help(L10n.t("Supprimer de l'historique", "Remove from history"))
                 }
             }
             .contentShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
@@ -1031,7 +1031,7 @@ struct DynamicIslandView: View {
                     Image(systemName: isFlashed ? "checkmark.circle.fill" : (str.hasPrefix("http") ? "link" : "doc.text"))
                         .font(.system(size: 9.5, weight: .semibold))
                         .foregroundStyle(isFlashed ? accentGreen : accentBlue)
-                    Text(isFlashed ? "Copié !" : (str.hasPrefix("http") ? "Lien" : "Texte"))
+                    Text(isFlashed ? L10n.t("Copié !", "Copied!") : (str.hasPrefix("http") ? L10n.t("Lien", "Link") : L10n.t("Texte", "Text")))
                         .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(isFlashed ? accentGreen : .white.opacity(0.65))
                     Spacer()
@@ -1070,7 +1070,7 @@ struct DynamicIslandView: View {
                     }
                     .buttonStyle(.plain)
                     .padding(5)
-                    .help("Supprimer de l'historique")
+                    .help(L10n.t("Supprimer de l'historique", "Remove from history"))
                 }
             }
             .contentShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
@@ -1172,7 +1172,7 @@ struct DynamicIslandView: View {
                     }
 
                     if !viewModel.isTimerRunning {
-                        Text("↕ défiler")
+                        Text(L10n.t("↕ défiler", "↕ scroll"))
                             .font(.system(size: 9, weight: .medium))
                             .foregroundStyle(.white.opacity(0.45))
                     }
@@ -1200,7 +1200,7 @@ struct DynamicIslandView: View {
                                 }
                             }
                         }
-                        .help("Défile ici pour régler les minutes")
+                        .help(L10n.t("Défile ici pour régler les minutes", "Scroll here to adjust minutes"))
 
                     Text(":")
                         .font(.system(size: 30, weight: .bold, design: .rounded))
@@ -1224,7 +1224,7 @@ struct DynamicIslandView: View {
                                 }
                             }
                         }
-                        .help("Défile ici pour régler les secondes")
+                        .help(L10n.t("Défile ici pour régler les secondes", "Scroll here to adjust seconds"))
                 }
             }
 
@@ -1257,7 +1257,7 @@ struct DynamicIslandView: View {
                         HStack(spacing: 4) {
                             Image(systemName: viewModel.isTimerRunning ? "pause.fill" : "play.fill")
                                 .font(.system(size: 11, weight: .bold))
-                            Text(viewModel.isTimerRunning ? "Pause" : "Lancer")
+                            Text(viewModel.isTimerRunning ? "Pause" : L10n.t("Lancer", "Start"))
                                 .font(.system(size: 11, weight: .bold))
                         }
                         .foregroundStyle(.black)
@@ -1277,7 +1277,7 @@ struct DynamicIslandView: View {
                             .background(Circle().fill(Color.white.opacity(0.12)))
                     }
                     .buttonStyle(.plain)
-                    .help("Phase suivante")
+                    .help(L10n.t("Phase suivante", "Next phase"))
 
                     Button {
                         viewModel.resetTimer()
@@ -1289,7 +1289,7 @@ struct DynamicIslandView: View {
                             .background(Circle().fill(Color.white.opacity(0.12)))
                     }
                     .buttonStyle(.plain)
-                    .help("Réinitialiser")
+                    .help(L10n.t("Réinitialiser", "Reset"))
                 }
             }
         }
@@ -1301,12 +1301,12 @@ struct DynamicIslandView: View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
-                    Text("MINUTEUR")
+                    Text(L10n.t("MINUTEUR", "TIMER"))
                         .font(.system(size: 9.5, weight: .bold))
                         .foregroundStyle(accentAmber)
                         .tracking(0.8)
                     if !viewModel.isQuickTimerRunning {
-                        Text("↕ défiler")
+                        Text(L10n.t("↕ défiler", "↕ scroll"))
                             .font(.system(size: 9, weight: .medium))
                             .foregroundStyle(.white.opacity(0.45))
                     }
@@ -1334,7 +1334,7 @@ struct DynamicIslandView: View {
                                 }
                             }
                         }
-                        .help("Défile ici pour régler les minutes")
+                        .help(L10n.t("Défile ici pour régler les minutes", "Scroll here to adjust minutes"))
 
                     Text(":")
                         .font(.system(size: 30, weight: .bold, design: .rounded))
@@ -1358,7 +1358,7 @@ struct DynamicIslandView: View {
                                 }
                             }
                         }
-                        .help("Défile ici pour régler les secondes")
+                        .help(L10n.t("Défile ici pour régler les secondes", "Scroll here to adjust seconds"))
                 }
             }
 
@@ -1372,7 +1372,7 @@ struct DynamicIslandView: View {
                         HStack(spacing: 4) {
                             Image(systemName: viewModel.isQuickTimerRunning ? "pause.fill" : "play.fill")
                                 .font(.system(size: 11, weight: .bold))
-                            Text(viewModel.isQuickTimerRunning ? "Pause" : "Lancer")
+                            Text(viewModel.isQuickTimerRunning ? "Pause" : L10n.t("Lancer", "Start"))
                                 .font(.system(size: 11, weight: .bold))
                         }
                         .foregroundStyle(.black)

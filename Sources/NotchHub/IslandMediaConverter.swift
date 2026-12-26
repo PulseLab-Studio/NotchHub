@@ -77,6 +77,14 @@ enum CompressionLevel: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    var displayName: String {
+        switch self {
+        case .light: return L10n.t("Légère", "Light")
+        case .balanced: return L10n.t("Équilibrée", "Balanced")
+        case .maximum: return L10n.t("Maximale", "Maximum")
+        }
+    }
+
     var imageQuality: Double {
         switch self {
         case .light: return 0.80
@@ -172,7 +180,7 @@ final class IslandMediaConverter: Sendable {
         let allAreImages = urls.count > 1 && urls.allSatisfy { Self.imageExts.contains($0.pathExtension.lowercased()) }
         if allAreImages && imageFormat == .pdf {
             if let out = convertImagesToSinglePDF(urls: urls) {
-                return (urls.count, out, "✓ PDF créé !")
+                return (urls.count, out, L10n.t("✓ PDF créé !", "✓ PDF Created!"))
             }
         }
 
@@ -202,10 +210,10 @@ final class IslandMediaConverter: Sendable {
         }
 
         if successCount > 0 {
-            let label = successCount == 1 ? "✓ Converti !" : "✓ \(successCount) convertis !"
+            let label = successCount == 1 ? L10n.t("✓ Converti !", "✓ Converted!") : L10n.t("✓ \(successCount) convertis !", "✓ \(successCount) converted!")
             return (successCount, lastOutput, label)
         } else {
-            return (0, nil, "Format non supporté")
+            return (0, nil, L10n.t("Format non supporté", "Unsupported format"))
         }
     }
 
@@ -481,9 +489,9 @@ final class IslandMediaConverter: Sendable {
             let savedPct = totalOrig > 0 ? max(1, Int(round(Double(totalOrig - totalNew) / Double(totalOrig) * 100.0))) : 0
             return (successCount, lastOutput, "✓ -\(savedPct) %")
         } else if alreadyOptimalCount > 0 {
-            return (0, nil, "Déjà léger !")
+            return (0, nil, L10n.t("Déjà léger !", "Already optimal!"))
         }
-        return (0, nil, "Format non supporté")
+        return (0, nil, L10n.t("Format non supporté", "Unsupported format"))
     }
 
     private func compressImage(url: URL, level: CompressionLevel) -> URL? {

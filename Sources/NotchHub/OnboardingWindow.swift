@@ -3,7 +3,7 @@ import SwiftUI
 
 enum L10n {
     static var isFrench: Bool {
-        Locale.preferredLanguages.first?.lowercased().hasPrefix("fr") ?? true
+        Locale.preferredLanguages.first?.lowercased().hasPrefix("fr") ?? false
     }
 
     static func t(_ fr: String, _ en: String) -> String {

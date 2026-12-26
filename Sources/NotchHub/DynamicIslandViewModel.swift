@@ -13,10 +13,10 @@ enum IslandTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .browser: return "Média"
-        case .tray: return "Dépôt"
-        case .clipboard: return "Copiés"
-        case .chrono: return "Chrono"
+        case .browser: return L10n.t("Média", "Media")
+        case .tray: return L10n.t("Dépôt", "Shelf")
+        case .clipboard: return L10n.t("Copiés", "History")
+        case .chrono: return L10n.t("Chrono", "Timer")
         }
     }
 
@@ -40,8 +40,8 @@ enum PomodoroPhase: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .focus: return "Focus"
-        case .shortBreak: return "Pause"
-        case .longBreak: return "Pause longue"
+        case .shortBreak: return L10n.t("Pause", "Break")
+        case .longBreak: return L10n.t("Pause longue", "Long Break")
         }
     }
 
@@ -87,6 +87,13 @@ enum HistoryDisplayMode: String, CaseIterable, Identifiable {
     case floating = "Liste"
 
     var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .island: return L10n.t("Îlot", "Notch")
+        case .floating: return L10n.t("Liste", "Stack")
+        }
+    }
 }
 
 enum HistoryScreenEdge: String, CaseIterable, Identifiable {
@@ -96,6 +103,15 @@ enum HistoryScreenEdge: String, CaseIterable, Identifiable {
     case bottom = "Bas"
 
     var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .left: return L10n.t("Gauche", "Left")
+        case .right: return L10n.t("Droite", "Right")
+        case .top: return L10n.t("Haut", "Top")
+        case .bottom: return L10n.t("Bas", "Bottom")
+        }
+    }
 }
 
 @MainActor
@@ -678,11 +694,11 @@ final class DynamicIslandViewModel: ObservableObject {
                 Image(systemName: isLink ? "link" : "doc.text.fill")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Color(red: 0.30, green: 0.64, blue: 1.0))
-                Text(isLink ? "Lien copié" : "Texte copié")
+                Text(isLink ? L10n.t("Lien copié", "Copied Link") : L10n.t("Texte copié", "Copied Text"))
                     .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(.white.opacity(0.75))
                 Spacer()
-                Text("\(text.count) car.")
+                Text(L10n.t("\(text.count) car.", "\(text.count) chars"))
                     .font(.system(size: 10.5, weight: .medium))
                     .foregroundStyle(.white.opacity(0.45))
             }
@@ -776,10 +792,10 @@ final class DynamicIslandViewModel: ObservableObject {
                 pb.setString(text, forType: .string)
                 self.lastPasteboardChangeCount = pb.changeCount
                 self.clipboardEntries.insert(ClipboardEntry(kind: .text(text), date: Date(), thumbnail: nil), at: 0)
-                self.ocrStatusText = "✓ Copié !"
+                self.ocrStatusText = L10n.t("✓ Copié !", "✓ Copied!")
                 NSSound(named: "Glass")?.play()
             } else {
-                self.ocrStatusText = "Aucun texte"
+                self.ocrStatusText = L10n.t("Aucun texte", "No text found")
             }
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             self.ocrStatusText = nil
@@ -791,7 +807,7 @@ final class DynamicIslandViewModel: ObservableObject {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Extraire texte"
+        panel.prompt = L10n.t("Extraire texte", "Extract Text")
         NSApp.activate(ignoringOtherApps: true)
         if panel.runModal() == .OK {
             runOCR(on: panel.urls)
@@ -803,7 +819,7 @@ final class DynamicIslandViewModel: ObservableObject {
     func convertDroppedFiles(_ urls: [URL]) {
         guard !urls.isEmpty, !isConverting else { return }
         isConverting = true
-        convertStatusText = "Conversion…"
+        convertStatusText = L10n.t("Conversion…", "Converting…")
         let imgFmt = targetImageFormat
         let vidFmt = targetVideoFormat
         let pdfFmt = targetPDFFormat
@@ -828,7 +844,7 @@ final class DynamicIslandViewModel: ObservableObject {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
-        panel.prompt = "Convertir"
+        panel.prompt = L10n.t("Convertir", "Convert")
         NSApp.activate(ignoringOtherApps: true)
         if panel.runModal() == .OK {
             convertDroppedFiles(panel.urls)
@@ -838,7 +854,7 @@ final class DynamicIslandViewModel: ObservableObject {
     func compressDroppedFiles(_ urls: [URL]) {
         guard !urls.isEmpty, !isCompressing else { return }
         isCompressing = true
-        compressStatusText = "Compression…"
+        compressStatusText = L10n.t("Compression…", "Compressing…")
         let lvl = compressionLevel
         let converter = mediaConverter
         Task {
@@ -861,7 +877,7 @@ final class DynamicIslandViewModel: ObservableObject {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
-        panel.prompt = "Compresser"
+        panel.prompt = L10n.t("Compresser", "Compress")
         NSApp.activate(ignoringOtherApps: true)
         if panel.runModal() == .OK {
             compressDroppedFiles(panel.urls)
@@ -978,7 +994,7 @@ final class DynamicIslandViewModel: ObservableObject {
 
     func pickAndSendViaAirDrop() {
         let panel = NSOpenPanel()
-        panel.title = "Choisir un ou plusieurs fichiers à envoyer par AirDrop"
+        panel.title = L10n.t("Choisir un ou plusieurs fichiers à envoyer par AirDrop", "Choose files to send via AirDrop")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
