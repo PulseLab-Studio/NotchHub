@@ -80,6 +80,45 @@ struct DynamicIslandSettingsView: View {
                     .help("Quitter NotchHub")
                 }
 
+                // Bandeau de soutien discret en haut des réglages
+                HStack(spacing: 12) {
+                    Image(systemName: "cup.and.saucer.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.black.opacity(0.88))
+                        .frame(width: 34, height: 34)
+                        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color(red: 1.0, green: 0.87, blue: 0.0)))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Soutenir PulseLab Studio")
+                            .font(.system(size: 13, weight: .bold))
+                        Text("NotchHub est 100 % gratuit et open source — un café aide à financer les mises à jour.")
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button {
+                        if let url = URL(string: "https://buymeacoffee.com/pulselabstudio") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    } label: {
+                        Label("Offrir un café", systemImage: "heart.fill")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.black.opacity(0.9))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(Capsule().fill(Color(red: 1.0, green: 0.87, blue: 0.0)))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(12)
+                .background(
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .fill(Color(red: 1.0, green: 0.87, blue: 0.0).opacity(colorScheme == .dark ? 0.10 : 0.14))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .stroke(Color(red: 1.0, green: 0.87, blue: 0.0).opacity(0.35), lineWidth: 1)
+                )
+
                 // 1. Modules actifs
                 settingsCard(title: "MODULES ACTIFS") {
                     moduleRow("Dépôt temporaire", subtitle: "Zone de glisser-déposer rapide dans l'encoche", icon: "tray.and.arrow.down.fill", color: accentBlue, isOn: $viewModel.enableShelf)
@@ -338,32 +377,6 @@ struct DynamicIslandSettingsView: View {
                         .toggleStyle(.switch)
                         .tint(accentGreen)
                         .labelsHidden()
-                    }
-
-                    Divider()
-
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Soutenir PulseLab Studio")
-                                .font(.system(size: 13, weight: .semibold))
-                            Text("NotchHub est gratuit et open source — un café aide à financer les prochaines mises à jour")
-                                .font(.system(size: 11.5))
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Button {
-                            if let url = URL(string: "https://buymeacoffee.com/pulselabstudio") {
-                                NSWorkspace.shared.open(url)
-                            }
-                        } label: {
-                            Label("Offrir un café", systemImage: "cup.and.saucer.fill")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(.black.opacity(0.9))
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 7)
-                                .background(Capsule().fill(Color(red: 1.0, green: 0.87, blue: 0.0)))
-                        }
-                        .buttonStyle(.plain)
                     }
 
                     Divider()
