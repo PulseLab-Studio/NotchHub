@@ -205,19 +205,28 @@ struct DynamicIslandSettingsView: View {
 
                 // 3. Compresseur Express
                 settingsCard(title: "COMPRESSEUR EXPRESS") {
-                    HStack(spacing: 12) {
-                        Label("Qualité (Images & PDF)", systemImage: "slider.horizontal.3")
+                    HStack(spacing: 10) {
+                        Label("Niveau de compression", systemImage: "slider.horizontal.3")
                             .font(.system(size: 13, weight: .semibold))
                         Spacer()
-                        Slider(value: $viewModel.compressionQuality, in: 0.35...0.92)
-                            .frame(width: 170)
-                        Text("\(Int(round(viewModel.compressionQuality * 100))) %")
-                            .font(.system(size: 12.5, weight: .bold))
-                            .foregroundStyle(accentGreen)
-                            .monospacedDigit()
-                            .frame(width: 38, alignment: .trailing)
+                        HStack(spacing: 5) {
+                            ForEach(CompressionLevel.allCases) { lvl in
+                                let active = viewModel.compressionLevel == lvl
+                                Button {
+                                    viewModel.compressionLevel = lvl
+                                } label: {
+                                    Text(lvl.rawValue)
+                                        .font(.system(size: 11.5, weight: .semibold))
+                                        .foregroundStyle(active ? .white : .primary.opacity(0.8))
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 5)
+                                        .background(Capsule().fill(active ? accentGreen : Color.primary.opacity(0.08)))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                     }
-                    Text("Glisse une image (HEIC), un PDF ou une vidéo (HEVC) sur « Compresser » dans l'îlot pour réduire sa taille sans toucher à l'original.")
+                    Text("Légère = haute qualité (1080p) • Équilibrée = meilleur compromis (720p) • Maximale = poids minimum (540p). Ne crée jamais de fichier plus lourd que l'original.")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                 }

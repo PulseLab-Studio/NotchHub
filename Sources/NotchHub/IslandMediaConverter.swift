@@ -1,5 +1,5 @@
 import AppKit
-import AVFoundation
+@preconcurrency import AVFoundation
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -67,6 +67,78 @@ enum VideoTargetFormat: String, CaseIterable, Identifiable {
         let all = Self.allCases
         let idx = all.firstIndex(of: self) ?? 0
         return all[(idx + 1) % all.count]
+    }
+}
+
+enum CompressionLevel: String, CaseIterable, Identifiable {
+    case light = "Légère"
+    case balanced = "Équilibrée"
+    case maximum = "Maximale"
+
+    var id: String { rawValue }
+
+    var imageQuality: Double {
+        switch self {
+        case .light: return 0.80
+        case .balanced: return 0.58
+        case .maximum: return 0.36
+        }
+    }
+
+    var maxImagePixels: Int? {
+        switch self {
+        case .light: return nil
+        case .balanced: return 2400
+        case .maximum: return 1600
+        }
+    }
+
+    var pdfScale: CGFloat {
+        switch self {
+        case .light: return 1.5
+        case .balanced: return 1.2
+        case .maximum: return 0.95
+        }
+    }
+
+    var videoMaxDimension: CGFloat {
+        switch self {
+        case .light: return 1920
+        case .balanced: return 1920
+        case .maximum: return 1280
+        }
+    }
+
+    var videoBitrateCap: Int {
+        switch self {
+        case .light: return 3_200_000
+        case .balanced: return 1_900_000
+        case .maximum: return 1_000_000
+        }
+    }
+
+    var videoBitrateRatio: Double {
+        switch self {
+        case .light: return 0.72
+        case .balanced: return 0.50
+        case .maximum: return 0.32
+        }
+    }
+
+    var videoMinBitrate: Int {
+        switch self {
+        case .light: return 800_000
+        case .balanced: return 600_000
+        case .maximum: return 400_000
+        }
+    }
+
+    var audioBitrate: Int {
+        switch self {
+        case .light: return 128_000
+        case .balanced: return 128_000
+        case .maximum: return 96_000
+        }
     }
 }
 
@@ -370,8 +442,9 @@ final class IslandMediaConverter: Sendable {
 
     // MARK: - Express Compressor (Images, PDF & Videos)
 
-    func compress(urls: [URL], quality: Double = 0.68) async -> (count: Int, lastURL: URL?, summary: String) {
+    func compress(urls: [URL], level: CompressionLevel = .balanced) async -> (count: Int, lastURL: URL?, summary: String) {
         var successCount = 0
+        var alreadyOptimalCount = 0
         var totalOrig: Int64 = 0
         var totalNew: Int64 = 0
         var lastOutput: URL?
@@ -382,55 +455,254 @@ final class IslandMediaConverter: Sendable {
             var outURL: URL?
 
             if Self.imageExts.contains(ext) {
-                outURL = compressImage(url: url, quality: quality)
+                outURL = compressImage(url: url, level: level)
             } else if Self.pdfExts.contains(ext) {
-                outURL = compressPDF(url: url, quality: quality)
+                outURL = compressPDF(url: url, level: level)
             } else if Self.videoExts.contains(ext) {
-                outURL = await convertVideo(url: url, to: .mp4Hevc)
+                outURL = await compressVideo(url: url, level: level)
             }
 
             if let out = outURL {
                 let newSize = fileSize(out)
-                successCount += 1
-                totalOrig += origSize
-                totalNew += newSize
-                lastOutput = out
+                if newSize >= origSize && origSize > 0 {
+                    // Never keep a compressed file that ended up bigger than the original
+                    try? FileManager.default.removeItem(at: out)
+                    alreadyOptimalCount += 1
+                } else {
+                    successCount += 1
+                    totalOrig += origSize
+                    totalNew += newSize
+                    lastOutput = out
+                }
             }
         }
 
         if successCount > 0 {
-            let savedPct = totalOrig > 0 ? max(0, Int(round(Double(totalOrig - totalNew) / Double(totalOrig) * 100.0))) : 0
-            let label = savedPct > 0 ? "✓ -\(savedPct) %" : "✓ Compressé !"
-            return (successCount, lastOutput, label)
+            let savedPct = totalOrig > 0 ? max(1, Int(round(Double(totalOrig - totalNew) / Double(totalOrig) * 100.0))) : 0
+            return (successCount, lastOutput, "✓ -\(savedPct) %")
+        } else if alreadyOptimalCount > 0 {
+            return (0, nil, "Déjà léger !")
         }
         return (0, nil, "Format non supporté")
     }
 
-    private func compressImage(url: URL, quality: Double) -> URL? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+    private func compressImage(url: URL, level: CompressionLevel) -> URL? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let cgImage: CGImage?
+        if let maxPx = level.maxImagePixels {
+            let opts: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceThumbnailMaxPixelSize: maxPx,
+                kCGImageSourceCreateThumbnailWithTransform: true
+            ]
+            cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, opts as CFDictionary)
+                ?? CGImageSourceCreateImageAtIndex(source, 0, nil)
+        } else {
+            cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil)
+        }
+        guard let img = cgImage else { return nil }
+
         let baseName = url.deletingPathExtension().lastPathComponent
         let folder = url.deletingLastPathComponent()
+
+        // Try HEIC first (best compression on Apple Silicon) and fallback to JPEG
         let heicURL = uniqueURL(in: folder, baseName: "\(baseName)_compresse", ext: "heic")
         if let dest = CGImageDestinationCreateWithURL(heicURL as CFURL, UTType.heic.identifier as CFString, 1, nil) {
-            CGImageDestinationAddImage(dest, cgImage, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+            CGImageDestinationAddImage(dest, img, [kCGImageDestinationLossyCompressionQuality: level.imageQuality] as CFDictionary)
             if CGImageDestinationFinalize(dest) { return heicURL }
         }
         let jpgURL = uniqueURL(in: folder, baseName: "\(baseName)_compresse", ext: "jpg")
         if let dest = CGImageDestinationCreateWithURL(jpgURL as CFURL, UTType.jpeg.identifier as CFString, 1, nil) {
-            CGImageDestinationAddImage(dest, cgImage, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+            CGImageDestinationAddImage(dest, img, [kCGImageDestinationLossyCompressionQuality: level.imageQuality] as CFDictionary)
             if CGImageDestinationFinalize(dest) { return jpgURL }
         }
         return nil
     }
 
-    private func compressPDF(url: URL, quality: Double) -> URL? {
+    private func compressVideo(url: URL, level: CompressionLevel) async -> URL? {
+        let asset = AVURLAsset(url: url)
+        guard let videoTrack = (try? await asset.loadTracks(withMediaType: .video))?.first else {
+            return nil
+        }
+        let audioTrack = (try? await asset.loadTracks(withMediaType: .audio))?.first
+
+        let naturalSize = (try? await videoTrack.load(.naturalSize)) ?? CGSize(width: 1920, height: 1080)
+        let preferredTransform = (try? await videoTrack.load(.preferredTransform)) ?? .identity
+        let sourceBitrate = Double((try? await videoTrack.load(.estimatedDataRate)) ?? 0)
+        let nominalFPS = Double((try? await videoTrack.load(.nominalFrameRate)) ?? 30)
+
+        let maxDim = level.videoMaxDimension
+        let longest = max(naturalSize.width, naturalSize.height)
+        let scale = longest > maxDim ? (maxDim / longest) : 1.0
+        // HEVC requires even dimensions
+        let outW = max(2, (Int((naturalSize.width * scale).rounded()) / 2) * 2)
+        let outH = max(2, (Int((naturalSize.height * scale).rounded()) / 2) * 2)
+
+        let proportional = sourceBitrate > 0 ? sourceBitrate * level.videoBitrateRatio : Double(level.videoBitrateCap)
+        let targetBitrate = max(level.videoMinBitrate, min(level.videoBitrateCap, Int(proportional)))
+        let keyframeInterval = max(30, Int(nominalFPS.rounded()) * 2)
+
+        let baseName = url.deletingPathExtension().lastPathComponent
+        let folder = url.deletingLastPathComponent()
+        let outURL = uniqueURL(in: folder, baseName: "\(baseName)_compresse", ext: "mp4")
+
+        return await transcodeHEVC(
+            asset: asset,
+            videoTrack: videoTrack,
+            audioTrack: audioTrack,
+            outURL: outURL,
+            width: outW,
+            height: outH,
+            transform: preferredTransform,
+            videoBitrate: targetBitrate,
+            keyframeInterval: keyframeInterval,
+            audioBitrate: level.audioBitrate
+        )
+    }
+
+    private func transcodeHEVC(
+        asset: AVURLAsset,
+        videoTrack: AVAssetTrack,
+        audioTrack: AVAssetTrack?,
+        outURL: URL,
+        width: Int,
+        height: Int,
+        transform: CGAffineTransform,
+        videoBitrate: Int,
+        keyframeInterval: Int,
+        audioBitrate: Int
+    ) async -> URL? {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                guard let reader = try? AVAssetReader(asset: asset),
+                      let writer = try? AVAssetWriter(outputURL: outURL, fileType: .mp4) else {
+                    continuation.resume(returning: nil)
+                    return
+                }
+                writer.shouldOptimizeForNetworkUse = true
+
+                let videoReadSettings: [String: Any] = [
+                    kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+                ]
+                let videoOutput = AVAssetReaderTrackOutput(track: videoTrack, outputSettings: videoReadSettings)
+                videoOutput.alwaysCopiesSampleData = false
+
+                let videoWriteSettings: [String: Any] = [
+                    AVVideoCodecKey: AVVideoCodecType.hevc,
+                    AVVideoWidthKey: width,
+                    AVVideoHeightKey: height,
+                    AVVideoScalingModeKey: AVVideoScalingModeResizeAspect,
+                    AVVideoCompressionPropertiesKey: [
+                        AVVideoAverageBitRateKey: videoBitrate,
+                        AVVideoMaxKeyFrameIntervalKey: keyframeInterval
+                    ]
+                ]
+                let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoWriteSettings)
+                videoInput.expectsMediaDataInRealTime = false
+                videoInput.transform = transform
+
+                guard reader.canAdd(videoOutput), writer.canAdd(videoInput) else {
+                    continuation.resume(returning: nil)
+                    return
+                }
+                reader.add(videoOutput)
+                writer.add(videoInput)
+
+                var audioOutput: AVAssetReaderTrackOutput?
+                var audioInput: AVAssetWriterInput?
+                if let aTrack = audioTrack {
+                    let aRead = AVAssetReaderTrackOutput(
+                        track: aTrack,
+                        outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM]
+                    )
+                    aRead.alwaysCopiesSampleData = false
+                    let aWrite = AVAssetWriterInput(
+                        mediaType: .audio,
+                        outputSettings: [
+                            AVFormatIDKey: kAudioFormatMPEG4AAC,
+                            AVEncoderBitRateKey: audioBitrate,
+                            AVNumberOfChannelsKey: 2,
+                            AVSampleRateKey: 44100
+                        ]
+                    )
+                    aWrite.expectsMediaDataInRealTime = false
+                    if reader.canAdd(aRead) && writer.canAdd(aWrite) {
+                        reader.add(aRead)
+                        writer.add(aWrite)
+                        audioOutput = aRead
+                        audioInput = aWrite
+                    }
+                }
+
+                guard reader.startReading(), writer.startWriting() else {
+                    try? FileManager.default.removeItem(at: outURL)
+                    continuation.resume(returning: nil)
+                    return
+                }
+                writer.startSession(atSourceTime: .zero)
+
+                let group = DispatchGroup()
+
+                group.enter()
+                let videoQueue = DispatchQueue(label: "com.notchhub.compress.video")
+                videoInput.requestMediaDataWhenReady(on: videoQueue) {
+                    while videoInput.isReadyForMoreMediaData {
+                        if let sample = videoOutput.copyNextSampleBuffer() {
+                            if !videoInput.append(sample) {
+                                reader.cancelReading()
+                                videoInput.markAsFinished()
+                                group.leave()
+                                return
+                            }
+                        } else {
+                            videoInput.markAsFinished()
+                            group.leave()
+                            return
+                        }
+                    }
+                }
+
+                if let aOut = audioOutput, let aIn = audioInput {
+                    group.enter()
+                    let audioQueue = DispatchQueue(label: "com.notchhub.compress.audio")
+                    aIn.requestMediaDataWhenReady(on: audioQueue) {
+                        while aIn.isReadyForMoreMediaData {
+                            if let sample = aOut.copyNextSampleBuffer() {
+                                if !aIn.append(sample) {
+                                    aIn.markAsFinished()
+                                    group.leave()
+                                    return
+                                }
+                            } else {
+                                aIn.markAsFinished()
+                                group.leave()
+                                return
+                            }
+                        }
+                    }
+                }
+
+                group.notify(queue: DispatchQueue.global(qos: .userInitiated)) {
+                    writer.finishWriting {
+                        if writer.status == .completed && FileManager.default.fileExists(atPath: outURL.path) {
+                            continuation.resume(returning: outURL)
+                        } else {
+                            try? FileManager.default.removeItem(at: outURL)
+                            continuation.resume(returning: nil)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func compressPDF(url: URL, level: CompressionLevel) -> URL? {
         guard let doc = PDFDocument(url: url), doc.pageCount > 0 else { return nil }
         let baseName = url.deletingPathExtension().lastPathComponent
         let folder = url.deletingLastPathComponent()
         let outURL = uniqueURL(in: folder, baseName: "\(baseName)_compresse", ext: "pdf")
         let newDoc = PDFDocument()
-        let scale: CGFloat = 1.5
+        let scale = level.pdfScale
         for i in 0..<doc.pageCount {
             guard let page = doc.page(at: i) else { continue }
             let bounds = page.bounds(for: .mediaBox)
@@ -445,7 +717,7 @@ final class IslandMediaConverter: Sendable {
             guard let cgImg = ctx.makeImage() else { continue }
             let jpegData = NSMutableData()
             guard let dest = CGImageDestinationCreateWithData(jpegData, UTType.jpeg.identifier as CFString, 1, nil) else { continue }
-            CGImageDestinationAddImage(dest, cgImg, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+            CGImageDestinationAddImage(dest, cgImg, [kCGImageDestinationLossyCompressionQuality: level.imageQuality] as CFDictionary)
             guard CGImageDestinationFinalize(dest),
                   let nsImg = NSImage(data: jpegData as Data),
                   let newPage = PDFPage(image: nsImg) else { continue }

@@ -120,8 +120,8 @@ final class DynamicIslandViewModel: ObservableObject {
     @Published var isCompressHovering: Bool = false
     @Published var isCompressing: Bool = false
     @Published var compressStatusText: String?
-    @Published var compressionQuality: Double {
-        didSet { UserDefaults.standard.set(compressionQuality, forKey: "di.compress.quality") }
+    @Published var compressionLevel: CompressionLevel {
+        didSet { UserDefaults.standard.set(compressionLevel.rawValue, forKey: "di.compress.level") }
     }
 
     @Published var targetImageFormat: ImageTargetFormat {
@@ -371,8 +371,12 @@ final class DynamicIslandViewModel: ObservableObject {
         self.enableAirDrop = defaults.object(forKey: "di.mod.airdrop") as? Bool ?? true
         self.enableConverter = defaults.object(forKey: "di.mod.converter") as? Bool ?? false
         self.enableCompressor = defaults.object(forKey: "di.mod.compressor") as? Bool ?? true
-        let savedQ = defaults.double(forKey: "di.compress.quality")
-        self.compressionQuality = savedQ > 0 ? savedQ : 0.68
+        if let rawLvl = defaults.string(forKey: "di.compress.level"),
+           let savedLvl = CompressionLevel(rawValue: rawLvl) {
+            self.compressionLevel = savedLvl
+        } else {
+            self.compressionLevel = .balanced
+        }
         self.enableOCR = defaults.object(forKey: "di.mod.ocr") as? Bool ?? true
         self.enableClipboard = defaults.object(forKey: "di.mod.clipboard") as? Bool ?? true
         self.enableChrono = defaults.object(forKey: "di.mod.chrono") as? Bool ?? true
@@ -835,10 +839,10 @@ final class DynamicIslandViewModel: ObservableObject {
         guard !urls.isEmpty, !isCompressing else { return }
         isCompressing = true
         compressStatusText = "Compression…"
-        let q = compressionQuality
+        let lvl = compressionLevel
         let converter = mediaConverter
         Task {
-            let result = await converter.compress(urls: urls, quality: q)
+            let result = await converter.compress(urls: urls, level: lvl)
             self.isCompressing = false
             self.compressStatusText = result.summary
             if let out = result.lastURL {
