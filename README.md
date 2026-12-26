@@ -15,6 +15,9 @@
   <img src="https://img.shields.io/badge/macOS-14%2B-111827?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/Swift-100%25%20Native-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift Native" />
   <img src="https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge" alt="MIT License" />
+  <a href="https://buymeacoffee.com/pulselabstudio">
+    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" />
+  </a>
 </p>
 
 <p align="center">
@@ -91,6 +94,18 @@ cd NotchHub
 cp -R NotchHub.app /Applications/
 open /Applications/NotchHub.app
 ```
+
+---
+
+## Support
+
+NotchHub is free, open source, and built independently with zero telemetry or subscriptions. If it saves you time every day, you can fuel future updates and new native macOS apps:
+
+<p>
+  <a href="https://buymeacoffee.com/pulselabstudio">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="44" />
+  </a>
+</p>
 
 ---
 

@@ -226,7 +226,7 @@ struct DynamicIslandSettingsView: View {
                             }
                         }
                     }
-                    Text("Légère = haute qualité (1080p) • Équilibrée = meilleur compromis (720p) • Maximale = poids minimum (540p). Ne crée jamais de fichier plus lourd que l'original.")
+                    Text("Légère = haute qualité (1080p) • Équilibrée = meilleur compromis (1080p HEVC) • Maximale = poids minimum (720p). Ne crée jamais de fichier plus lourd que l'original.")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                 }
@@ -338,6 +338,32 @@ struct DynamicIslandSettingsView: View {
                         .toggleStyle(.switch)
                         .tint(accentGreen)
                         .labelsHidden()
+                    }
+
+                    Divider()
+
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Soutenir PulseLab Studio")
+                                .font(.system(size: 13, weight: .semibold))
+                            Text("NotchHub est gratuit et open source — un café aide à financer les prochaines mises à jour")
+                                .font(.system(size: 11.5))
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button {
+                            if let url = URL(string: "https://buymeacoffee.com/pulselabstudio") {
+                                NSWorkspace.shared.open(url)
+                            }
+                        } label: {
+                            Label("Offrir un café", systemImage: "cup.and.saucer.fill")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(.black.opacity(0.9))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(Capsule().fill(Color(red: 1.0, green: 0.87, blue: 0.0)))
+                        }
+                        .buttonStyle(.plain)
                     }
 
                     Divider()
