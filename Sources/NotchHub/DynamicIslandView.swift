@@ -485,46 +485,63 @@ struct DynamicIslandView: View {
                         }
                         .padding(.vertical, 6)
                     } else {
-                        ScrollView(.vertical, showsIndicators: true) {
-                            VStack(spacing: 3) {
-                                ForEach(viewModel.playlistItems) { track in
-                                    Button {
-                                        viewModel.sendBrowserAction(.playPlaylistIndex(track.index))
-                                    } label: {
-                                        HStack(spacing: 8) {
-                                            if track.isCurrent {
-                                                Image(systemName: "play.fill")
-                                                    .font(.system(size: 9.5))
-                                                    .foregroundStyle(accentGreen)
-                                                    .frame(width: 16)
-                                            } else {
-                                                Text("\(track.index + 1)")
-                                                    .font(.system(size: 10, weight: .medium))
-                                                    .monospacedDigit()
-                                                    .foregroundStyle(.white.opacity(0.4))
-                                                    .frame(width: 16)
+                        ScrollViewReader { proxy in
+                            ScrollView(.vertical, showsIndicators: true) {
+                                LazyVStack(spacing: 3) {
+                                    ForEach(viewModel.playlistItems) { track in
+                                        Button {
+                                            viewModel.sendBrowserAction(.playPlaylistIndex(track.index))
+                                        } label: {
+                                            HStack(spacing: 8) {
+                                                if track.isCurrent {
+                                                    Image(systemName: "play.fill")
+                                                        .font(.system(size: 9.5))
+                                                        .foregroundStyle(accentGreen)
+                                                        .frame(width: 16)
+                                                } else {
+                                                    Text("\(track.index + 1)")
+                                                        .font(.system(size: 10, weight: .medium))
+                                                        .monospacedDigit()
+                                                        .foregroundStyle(.white.opacity(0.4))
+                                                        .frame(width: 16)
+                                                }
+
+                                                Text(track.title)
+                                                    .font(.system(size: 11.5, weight: track.isCurrent ? .semibold : .regular))
+                                                    .foregroundStyle(track.isCurrent ? accentGreen : Color.white.opacity(0.88))
+                                                    .lineLimit(1)
+
+                                                Spacer()
                                             }
-
-                                            Text(track.title)
-                                                .font(.system(size: 11.5, weight: track.isCurrent ? .semibold : .regular))
-                                                .foregroundStyle(track.isCurrent ? accentGreen : Color.white.opacity(0.88))
-                                                .lineLimit(1)
-
-                                            Spacer()
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 5)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                                    .fill(track.isCurrent ? accentGreen.opacity(0.14) : Color.white.opacity(0.05))
+                                            )
+                                            .contentShape(Rectangle())
                                         }
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 5)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                                .fill(track.isCurrent ? accentGreen.opacity(0.14) : Color.white.opacity(0.05))
-                                        )
-                                        .contentShape(Rectangle())
+                                        .buttonStyle(.plain)
+                                        .id(track.id)
                                     }
-                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .frame(maxHeight: 118)
+                            .onAppear {
+                                if let current = viewModel.playlistItems.first(where: \.isCurrent) {
+                                    DispatchQueue.main.async {
+                                        proxy.scrollTo(current.id, anchor: .top)
+                                    }
+                                }
+                            }
+                            .onChange(of: viewModel.playlistItems.first(where: \.isCurrent)?.id) { _, newID in
+                                if let id = newID {
+                                    withAnimation(.easeInOut(duration: 0.22)) {
+                                        proxy.scrollTo(id, anchor: .top)
+                                    }
                                 }
                             }
                         }
-                        .frame(maxHeight: 118)
                     }
                 }
             } else {

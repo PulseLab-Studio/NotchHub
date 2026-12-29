@@ -479,7 +479,7 @@ final class BrowserMediaController {
             var out = [];
             var yt = Array.from(document.querySelectorAll('ytd-playlist-panel-video-renderer'));
             if (yt.length > 0) {
-                yt.slice(0, 40).forEach(function(el, i){
+                yt.slice(0, 200).forEach(function(el, i){
                     var t = el.querySelector('#video-title');
                     var title = t ? (t.textContent || '').trim() : '';
                     var sel = el.hasAttribute('selected') ? '1' : '0';
@@ -489,7 +489,7 @@ final class BrowserMediaController {
             }
             var ytm = Array.from(document.querySelectorAll('ytmusic-player-queue-item'));
             if (ytm.length > 0) {
-                ytm.slice(0, 40).forEach(function(el, i){
+                ytm.slice(0, 200).forEach(function(el, i){
                     var t = el.querySelector('.song-title');
                     var title = t ? (t.textContent || '').trim() : '';
                     var sel = el.hasAttribute('selected') ? '1' : '0';
@@ -499,7 +499,7 @@ final class BrowserMediaController {
             }
             var sc = Array.from(document.querySelectorAll('.queueItemView'));
             if (sc.length > 0) {
-                sc.slice(0, 40).forEach(function(el, i){
+                sc.slice(0, 200).forEach(function(el, i){
                     var t = el.querySelector('.queueItemView__title');
                     var title = t ? (t.textContent || '').trim() : '';
                     var sel = el.classList.contains('m-active') ? '1' : '0';
