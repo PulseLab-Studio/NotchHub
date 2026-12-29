@@ -931,7 +931,7 @@ struct DynamicIslandView: View {
                     Image(systemName: "photo.on.rectangle.angled")
                         .font(.system(size: 20))
                         .foregroundStyle(.white.opacity(0.35))
-                    Text(L10n.t("Tes copies (⌘C) et captures d'écran (⌘⇧4) apparaîtront ici", "Your copies (⌘C) and screenshots (⌘⇧4) will appear here"))
+                    Text(L10n.t("Tes copies (⌘C) et captures d'écran (⌘⇧3 / ⌘⇧4) apparaîtront ici", "Your copies (⌘C) and screenshots (⌘⇧3 / ⌘⇧4) will appear here"))
                         .font(.system(size: 11))
                         .foregroundStyle(.white.opacity(0.50))
                 }

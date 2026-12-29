@@ -131,7 +131,7 @@ struct DynamicIslandSettingsView: View {
                     Divider()
                     moduleRow(L10n.t("OCR Texte (Vision)", "Text OCR (Vision)"), subtitle: L10n.t("Extraire le texte d'une capture d'écran hors-ligne", "Extract text from any screenshot offline"), icon: "text.viewfinder", color: accentAmber, isOn: $viewModel.enableOCR)
                     Divider()
-                    moduleRow(L10n.t("Historique Copiés & Captures", "Clipboard & Screenshot History"), subtitle: L10n.t("Retrouver tes copies (⌘C) et captures d'écran (⌘⇧4)", "Access your copies (⌘C) and screenshots (⌘⇧4)"), icon: "doc.on.clipboard", color: accentBlue, isOn: $viewModel.enableClipboard)
+                    moduleRow(L10n.t("Historique Copiés & Captures", "Clipboard & Screenshot History"), subtitle: L10n.t("Retrouver tes copies (⌘C) et captures d'écran (⌘⇧3 / ⌘⇧4)", "Access your copies (⌘C) and screenshots (⌘⇧3 / ⌘⇧4)"), icon: "doc.on.clipboard", color: accentBlue, isOn: $viewModel.enableClipboard)
                     Divider()
                     moduleRow(L10n.t("Chrono (Pomodoro & Minuteur)", "Timer (Pomodoro & Countdown)"), subtitle: L10n.t("Minuteur et sessions Focus réglables au scroll", "Scroll-wheel timer and Focus sessions"), icon: "timer", color: .red, isOn: $viewModel.enableChrono)
                 }
