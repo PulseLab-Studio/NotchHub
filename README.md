@@ -33,7 +33,11 @@ Built 100% natively in **Swift & SwiftUI** by **PulseLab Studio** for macOS 14+ 
 ## Demo
 
 
-https://github.com/user-attachments/assets/71f332f1-29bd-436e-8d2c-8366250cfe6f
+
+
+https://github.com/user-attachments/assets/de77417d-06a4-4dac-a662-471ee702182c
+
+
 
 
 ## Screenshots
