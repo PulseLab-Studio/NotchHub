@@ -72,6 +72,34 @@ struct BrowserMediaInfo: Equatable {
     let isLooping: Bool
     let currentTime: Double
     let duration: Double
+    let windowIndex: Int
+    let tabIndex: Int
+
+    init(
+        browserName: String,
+        bundleID: String,
+        tabTitle: String,
+        tabURL: String,
+        isPlaying: Bool,
+        isMuted: Bool,
+        isLooping: Bool,
+        currentTime: Double,
+        duration: Double,
+        windowIndex: Int = 1,
+        tabIndex: Int = 1
+    ) {
+        self.browserName = browserName
+        self.bundleID = bundleID
+        self.tabTitle = tabTitle
+        self.tabURL = tabURL
+        self.isPlaying = isPlaying
+        self.isMuted = isMuted
+        self.isLooping = isLooping
+        self.currentTime = currentTime
+        self.duration = duration
+        self.windowIndex = windowIndex
+        self.tabIndex = tabIndex
+    }
 
     var siteBrand: MediaSiteBrand {
         MediaSiteBrand.detect(from: tabURL)
@@ -212,7 +240,33 @@ final class BrowserMediaController {
 
     func perform(_ action: BrowserControlAction, on info: BrowserMediaInfo) {
         if case .focusBrowser = action {
-            if let app = NSRunningApplication.runningApplications(withBundleIdentifier: info.bundleID).first {
+            if info.bundleID == "com.apple.Safari" {
+                _ = runAppleScript("""
+                tell application "Safari"
+                    activate
+                    if (count of windows) >= \(info.windowIndex) then
+                        set w to window \(info.windowIndex)
+                        if (count of tabs of w) >= \(info.tabIndex) then
+                            set current tab of w to tab \(info.tabIndex) of w
+                        end if
+                        set index of w to 1
+                    end if
+                end tell
+                """)
+            } else if info.bundleID != "com.spotify.client" && info.bundleID != "com.apple.Music" {
+                _ = runAppleScript("""
+                tell application "\(info.browserName)"
+                    activate
+                    if (count of windows) >= \(info.windowIndex) then
+                        set w to window \(info.windowIndex)
+                        if (count of tabs of w) >= \(info.tabIndex) then
+                            set active tab index of w to \(info.tabIndex)
+                        end if
+                        set index of w to 1
+                    end if
+                end tell
+                """)
+            } else if let app = NSRunningApplication.runningApplications(withBundleIdentifier: info.bundleID).first {
                 app.activate()
             }
             return
@@ -257,7 +311,11 @@ final class BrowserMediaController {
                 ];
                 for (var i = 0; i < selectors.length; i++) {
                     var btn = document.querySelector(selectors[i]);
-                    if (btn && btn.offsetParent !== null) { btn.click(); return 'ok'; }
+                    if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') {
+                        if (btn.tagName === 'A' && !btn.getAttribute('href')) continue;
+                        btn.click();
+                        return 'ok';
+                    }
                 }
                 var els = Array.from(document.querySelectorAll('video, audio'));
                 var target = els.find(function(e){ return !e.paused; }) || els[0];
@@ -279,7 +337,11 @@ final class BrowserMediaController {
                 ];
                 for (var i = 0; i < selectors.length; i++) {
                     var btn = document.querySelector(selectors[i]);
-                    if (btn && btn.offsetParent !== null) { btn.click(); return 'ok'; }
+                    if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') {
+                        if (btn.tagName === 'A' && !btn.getAttribute('href')) continue;
+                        btn.click();
+                        return 'ok';
+                    }
                 }
                 var els = Array.from(document.querySelectorAll('video, audio'));
                 var target = els.find(function(e){ return !e.paused; }) || els[0];
@@ -381,7 +443,13 @@ final class BrowserMediaController {
             script = """
             tell application "Safari"
                 if (count of windows) > 0 then
-                    do JavaScript "\(escapedJS)" in current tab of front window
+                    try
+                        if (count of windows) >= \(info.windowIndex) and (count of tabs of window \(info.windowIndex)) >= \(info.tabIndex) then
+                            do JavaScript "\(escapedJS)" in tab \(info.tabIndex) of window \(info.windowIndex)
+                        else
+                            do JavaScript "\(escapedJS)" in current tab of front window
+                        end if
+                    end try
                 end if
             end tell
             """
@@ -389,7 +457,13 @@ final class BrowserMediaController {
             script = """
             tell application "\(info.browserName)"
                 if (count of windows) > 0 then
-                    execute active tab of front window javascript "\(escapedJS)"
+                    try
+                        if (count of windows) >= \(info.windowIndex) and (count of tabs of window \(info.windowIndex)) >= \(info.tabIndex) then
+                            execute tab \(info.tabIndex) of window \(info.windowIndex) javascript "\(escapedJS)"
+                        else
+                            execute active tab of front window javascript "\(escapedJS)"
+                        end if
+                    end try
                 end if
             end tell
             """
@@ -448,6 +522,9 @@ final class BrowserMediaController {
             tell application "Safari"
                 if (count of windows) = 0 then return ""
                 try
+                    if (count of windows) >= \(info.windowIndex) and (count of tabs of window \(info.windowIndex)) >= \(info.tabIndex) then
+                        return do JavaScript "\(escapedJS)" in tab \(info.tabIndex) of window \(info.windowIndex)
+                    end if
                     return do JavaScript "\(escapedJS)" in current tab of front window
                 end try
                 return ""
@@ -458,6 +535,9 @@ final class BrowserMediaController {
             tell application "\(info.browserName)"
                 if (count of windows) = 0 then return ""
                 try
+                    if (count of windows) >= \(info.windowIndex) and (count of tabs of window \(info.windowIndex)) >= \(info.tabIndex) then
+                        return execute tab \(info.tabIndex) of window \(info.windowIndex) javascript "\(escapedJS)"
+                    end if
                     return execute active tab of front window javascript "\(escapedJS)"
                 end try
                 return ""
@@ -484,10 +564,10 @@ final class BrowserMediaController {
             var els = Array.from(document.querySelectorAll('video, audio'));
             var playing = els.find(function(e){ return !e.paused && !e.ended && e.readyState > 1; });
             var target = playing || els[0];
-            if (!target) return '0|0|0|0|0';
+            if (!target) return '0|0|0|0|0|0';
             var cur = isFinite(target.currentTime) ? Math.floor(target.currentTime) : 0;
             var dur = isFinite(target.duration) ? Math.floor(target.duration) : 0;
-            return (playing ? '1' : '0') + '|' + (target.muted ? '1' : '0') + '|' + cur + '|' + dur + '|' + (target.loop ? '1' : '0');
+            return (playing ? '1' : '0') + '|' + (target.muted ? '1' : '0') + '|' + cur + '|' + dur + '|' + (target.loop ? '1' : '0') + '|1';
         })();
         """
         let escapedJS = stateJS
@@ -495,33 +575,85 @@ final class BrowserMediaController {
             .replacingOccurrences(of: "\"", with: "\\\"")
             .replacingOccurrences(of: "\n", with: " ")
 
+        let mediaFilterCheck = """
+        (u contains "youtube.com" or u contains "youtu.be" or u contains "soundcloud.com" or u contains "spotify.com" or u contains "twitch.tv" or u contains "netflix.com" or u contains "vimeo.com" or u contains "dailymotion.com" or u contains "quran.com" or u contains "mp3quran" or u contains "tanzil" or u contains "music.apple.com" or u contains "deezer.com")
+        """
+
         let script: String
         if !browser.isChromium {
             script = """
             tell application "Safari"
                 if (count of windows) = 0 then return ""
-                set t to current tab of front window
-                set tName to name of t
-                set tURL to URL of t
-                set mState to "0|0"
-                try
-                    set mState to do JavaScript "\(escapedJS)" in t
-                end try
-                return tName & "|||" & tURL & "|||" & mState
+                set bestPaused to ""
+                set winCount to count of windows
+                repeat with wi from 1 to winCount
+                    set w to window wi
+                    set tabCount to count of tabs of w
+                    set curTab to missing value
+                    try
+                        set curTab to current tab of w
+                    end try
+                    repeat with ti from 1 to tabCount
+                        try
+                            set t to tab ti of w
+                            set tURL to URL of t
+                            if tURL is missing value then set tURL to ""
+                            set u to tURL as string
+                            set isCur to (wi = 1 and t is curTab)
+                            if isCur or \(mediaFilterCheck) then
+                                set mState to "0|0|0|0|0|0"
+                                try
+                                    set mState to do JavaScript "\(escapedJS)" in t
+                                end try
+                                if mState starts with "1|" then
+                                    return (name of t) & "|||" & u & "|||" & mState & "|||" & wi & "|||" & ti
+                                else if mState ends with "|1" and bestPaused is "" then
+                                    set bestPaused to (name of t) & "|||" & u & "|||" & mState & "|||" & wi & "|||" & ti
+                                end if
+                            end if
+                        end try
+                    end repeat
+                end repeat
+                if bestPaused is not "" then return bestPaused
+                return ""
             end tell
             """
         } else {
             script = """
             tell application "\(browser.name)"
                 if (count of windows) = 0 then return ""
-                set t to active tab of front window
-                set tName to title of t
-                set tURL to URL of t
-                set mState to "0|0"
-                try
-                    set mState to execute t javascript "\(escapedJS)"
-                end try
-                return tName & "|||" & tURL & "|||" & mState
+                set bestPaused to ""
+                set winCount to count of windows
+                repeat with wi from 1 to winCount
+                    set w to window wi
+                    set tabCount to count of tabs of w
+                    set activeIdx to 1
+                    try
+                        set activeIdx to active tab index of w
+                    end try
+                    repeat with ti from 1 to tabCount
+                        try
+                            set t to tab ti of w
+                            set tURL to URL of t
+                            if tURL is missing value then set tURL to ""
+                            set u to tURL as string
+                            set isCur to (wi = 1 and ti = activeIdx)
+                            if isCur or \(mediaFilterCheck) then
+                                set mState to "0|0|0|0|0|0"
+                                try
+                                    set mState to execute t javascript "\(escapedJS)"
+                                end try
+                                if mState starts with "1|" then
+                                    return (title of t) & "|||" & u & "|||" & mState & "|||" & wi & "|||" & ti
+                                else if mState ends with "|1" and bestPaused is "" then
+                                    set bestPaused to (title of t) & "|||" & u & "|||" & mState & "|||" & wi & "|||" & ti
+                                end if
+                            end if
+                        end try
+                    end repeat
+                end repeat
+                if bestPaused is not "" then return bestPaused
+                return ""
             end tell
             """
         }
@@ -547,6 +679,8 @@ final class BrowserMediaController {
             if flags.count >= 4 { durTime = Double(flags[3]) ?? 0 }
             if flags.count >= 5 { isLooping = (flags[4] == "1") }
         }
+        let winIdx = parts.count >= 4 ? (Int(parts[3].trimmingCharacters(in: .whitespacesAndNewlines)) ?? 1) : 1
+        let tabIdx = parts.count >= 5 ? (Int(parts[4].trimmingCharacters(in: .whitespacesAndNewlines)) ?? 1) : 1
 
         return BrowserMediaInfo(
             browserName: browser.name,
@@ -557,7 +691,9 @@ final class BrowserMediaController {
             isMuted: isMuted,
             isLooping: isLooping,
             currentTime: curTime,
-            duration: durTime
+            duration: durTime,
+            windowIndex: winIdx,
+            tabIndex: tabIdx
         )
     }
 
