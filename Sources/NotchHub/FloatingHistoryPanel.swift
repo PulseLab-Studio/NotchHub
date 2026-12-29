@@ -362,27 +362,51 @@ struct FloatingHistoryStackView: View {
 
     @ViewBuilder
     private var selectionBadgeBar: some View {
-        if !viewModel.selectedClipIDs.isEmpty {
-            HStack(spacing: 6) {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(accentBlue)
-                Text(L10n.t("\(viewModel.selectedClipIDs.count) sélect.", "\(viewModel.selectedClipIDs.count) selected"))
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(.white)
-                Button {
-                    viewModel.clearSelection()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 8.5, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.75))
+        HStack(spacing: 5) {
+            if !viewModel.selectedClipIDs.isEmpty {
+                HStack(spacing: 5) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(accentBlue)
+                    Text(L10n.t("\(viewModel.selectedClipIDs.count) sélect.", "\(viewModel.selectedClipIDs.count) selected"))
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white)
+                    Button {
+                        viewModel.clearSelection()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 8.5, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.75))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(Color.black.opacity(0.85)))
+                .overlay(Capsule().strokeBorder(accentBlue.opacity(0.85), lineWidth: 1))
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(Color.black.opacity(0.85)))
-            .overlay(Capsule().strokeBorder(accentBlue.opacity(0.85), lineWidth: 1))
+
+            Button {
+                viewModel.hideHoverPreview()
+                viewModel.clearSelection()
+                viewModel.clearClipboardHistory()
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "trash")
+                        .font(.system(size: 9, weight: .semibold))
+                    if viewModel.selectedClipIDs.isEmpty {
+                        Text(L10n.t("Tout vider", "Clear all"))
+                            .font(.system(size: 9.5, weight: .semibold))
+                    }
+                }
+                .foregroundStyle(.white.opacity(0.85))
+                .padding(.horizontal, viewModel.selectedClipIDs.isEmpty ? 9 : 7)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(Color.black.opacity(0.82)))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 0.8))
+            }
+            .buttonStyle(.plain)
+            .help(L10n.t("Supprimer toutes les captures et copies de l'historique", "Clear all screenshots and clipboard items"))
         }
     }
 
@@ -462,6 +486,11 @@ struct FloatingHistoryStackView: View {
                                 viewModel.selectedTab = .tray
                                 viewModel.expand()
                                 viewModel.cancelScheduledCollapse()
+                            }
+                        },
+                        onDragEnded: { succeeded in
+                            if succeeded {
+                                viewModel.clearSelection()
                             }
                         }
                     )
@@ -554,6 +583,7 @@ struct MultiFileDragOverlay: NSViewRepresentable {
     let previewImage: NSImage?
     let onClick: (Bool) -> Void
     let onDragMoved: (NSPoint) -> Void
+    var onDragEnded: ((Bool) -> Void)? = nil
 
     func makeNSView(context: Context) -> MultiFileDragNSView {
         let v = MultiFileDragNSView()
@@ -561,6 +591,7 @@ struct MultiFileDragOverlay: NSViewRepresentable {
         v.previewImage = previewImage
         v.onClick = onClick
         v.onDragMoved = onDragMoved
+        v.onDragEnded = onDragEnded
         return v
     }
 
@@ -569,6 +600,7 @@ struct MultiFileDragOverlay: NSViewRepresentable {
         nsView.previewImage = previewImage
         nsView.onClick = onClick
         nsView.onDragMoved = onDragMoved
+        nsView.onDragEnded = onDragEnded
     }
 }
 
@@ -577,6 +609,7 @@ final class MultiFileDragNSView: NSView, NSDraggingSource {
     var previewImage: NSImage?
     var onClick: ((Bool) -> Void)?
     var onDragMoved: ((NSPoint) -> Void)?
+    var onDragEnded: ((Bool) -> Void)?
 
     private var mouseDownEvent: NSEvent?
     private var didStartDrag = false
@@ -626,5 +659,9 @@ final class MultiFileDragNSView: NSView, NSDraggingSource {
 
     func draggingSession(_ session: NSDraggingSession, movedTo screenPoint: NSPoint) {
         onDragMoved?(screenPoint)
+    }
+
+    func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
+        onDragEnded?(operation != [])
     }
 }

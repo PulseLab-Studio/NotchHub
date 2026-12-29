@@ -622,7 +622,12 @@ struct DynamicIslandView: View {
                                         urlsProvider: { viewModel.droppedFiles.map(\.url) },
                                         previewImage: item.icon,
                                         onClick: { _ in viewModel.openDroppedFile(item) },
-                                        onDragMoved: { _ in }
+                                        onDragMoved: { _ in },
+                                        onDragEnded: { succeeded in
+                                            if succeeded {
+                                                viewModel.clearDroppedFiles()
+                                            }
+                                        }
                                     )
                                 }
                                 .overlay(alignment: .topTrailing) {
